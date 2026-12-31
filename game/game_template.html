@@ -24,20 +24,45 @@ body.touch #where{left:18px;top:18px;bottom:auto;max-width:calc(100vw - 170px)}
 #title{display:block;max-width:100%;height:auto}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 button,select,input{font:inherit;color:inherit}
-#go{display:block;margin:22px 0 24px;padding:9px 22px;background:#b0812f;color:#15120a;border:0;cursor:pointer;font-weight:bold}
+#btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 18px}
+#go{padding:9px 20px;background:#b0812f;color:#15120a;border:0;cursor:pointer;font-weight:bold}
 #go:hover{background:#d39c3c}
 #go:disabled{background:#4a4a42;color:#a5a294;cursor:default}
+#go2,#go3{padding:8px 16px;background:#2a2d2a;border:1px solid #5a5b50;cursor:pointer}
+#go2:hover,#go3:hover{background:#3a3e39}#go2[hidden],#go3[hidden]{display:none}
+#go3.mp-on{border-color:#4fd17b;color:#c8f5d6}
+#mp-panel{margin:0 0 14px;padding:12px 14px;background:#151817d8;border:1px solid #5a5b50;font-size:13.5px}#mp-panel[hidden]{display:none}
+.mp-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.mp-row label{width:56px;color:#c9a55c;flex:none}
+.mp-row input{flex:1;min-width:110px;background:#232624;border:1px solid #5a5b50;padding:4px 8px;color:#f0ead2}
+.mp-btn{padding:5px 10px;background:#2a2d2a;border:1px solid #5a5b50;cursor:pointer;font-size:13px}
+.mp-btn:hover{background:#3a3e39}
+.mp-btn.pri{background:#b0812f;color:#15120a;border-color:#b0812f;font-weight:bold}.mp-btn.pri:hover{background:#d39c3c}
+.mp-btn.dan{border-color:#a84432;color:#f0b4a4}
+#mp-outfit{display:inline-flex;align-items:center;gap:6px}#mp-outfit i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #15120a}
+#mp-st{margin:8px 0 0;color:#b8b4a0;font-size:12.5px;line-height:1.4}
+#mp-hud{position:absolute;right:24px;top:20px;padding:4px 10px;background:#0f1110c4;border:1px solid #5a5b50;font-size:12.5px;display:flex;align-items:center;gap:7px}#mp-hud[hidden]{display:none}#mp-hud i{width:8px;height:8px;border-radius:50%;display:inline-block}
+body.touch #mp-hud{top:54px;left:18px;right:auto}
+#peers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ptag{position:absolute;left:0;top:0;width:0;height:0;text-align:center}
+.pnm{position:absolute;left:0;top:-22px;transform:translateX(-50%);white-space:nowrap;padding:2px 7px;background:#0f1110c8;border:1px solid #5a5b50;font-size:12px;color:#f0ead2;display:inline-flex;align-items:center;gap:5px}
+.pnm i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pbub{position:absolute;left:0;top:-52px;transform:translateX(-50%);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 8px;background:#e8dfbe;color:#15120a;font-size:12px;font-weight:bold;text-shadow:none;border:1px solid #2b2519}
+#chat{position:absolute;left:24px;bottom:92px;width:min(380px,76vw);pointer-events:none;opacity:.62;transition:opacity .35s}#chat.active{opacity:1}#chat[hidden]{display:none}
+#chat-log{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:13px}
+.c-line{padding:3px 8px;background:#0f1110b8;word-break:break-word}.c-sys{color:#c9a55c}
+#chat-form{display:flex;gap:6px;pointer-events:auto}#chat-form[hidden]{display:none}
+#chat-in{flex:1;background:#151817f0;border:1px solid #c9a55c;padding:5px 8px;color:#f0ead2;font-size:13px}
+#chat-send{padding:5px 12px;background:#b0812f;color:#15120a;border:0;font-weight:bold;cursor:pointer;font-size:13px}
 :focus-visible{outline:2px solid #e8d9a0;outline-offset:2px}
-dl{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:2px 18px;margin:0 0 20px;font-size:14px}
+dl{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:2px 18px;margin:0 0 18px;font-size:14px}dl[hidden]{display:none}
 dt{color:#c9a55c}dd{margin:0}
 .opt{display:flex;align-items:center;gap:12px;font-size:14px;margin:7px 0}
 .opt span{width:128px;flex:none}
 input[type=range]{accent-color:#b0812f;width:170px}
 select{background:#2a2d2a;border:1px solid #5a5b50;padding:3px 6px}
-small{display:block;margin-top:18px;font-size:12px;color:#a19e8f}
+small{display:block;margin-top:16px;font-size:12px;color:#a19e8f}
 #err{color:#e6a07a}
-#go2{display:block;margin:-14px 0 24px;padding:7px 20px;background:#2a2d2a;border:1px solid #5a5b50;cursor:pointer}
-#go2:hover{background:#3a3e39}#go2[hidden]{display:none}
 #story{margin:18px 0 0;max-width:42ch}#story b{display:block;color:#e0c077;font-size:19px;margin-bottom:4px}
 #hud.walk #bars{display:none}#goal{max-width:min(46ch,60vw)}#goal ul{list-style:none;margin:4px 0 6px;padding:0}#goal li{padding-left:18px;position:relative;color:#a19e8f}#goal li::before{content:'';position:absolute;left:1px;top:7px;width:8px;height:8px;border:1px solid #8b8873}#goal li.cur{color:#f0ead2}#goal li.cur::before{border-color:#e0b04a}#goal li.ok{color:#7f8a72}#goal li.ok::before{background:#7f8a72;border-color:#7f8a72}#goal p{margin:0;color:#a19e8f}
 #compass{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:360px;max-width:44vw;height:auto;image-rendering:auto}#compass[hidden],#mark[hidden],#tip[hidden]{display:none}
@@ -60,20 +85,26 @@ body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right
 #t-use{position:fixed;right:20px;bottom:92px;min-width:74px;min-height:54px;z-index:2}#t-use[hidden],#t-torch[hidden],#t-map[hidden],#t-reset[hidden]{display:none}
 @media(max-width:760px){#where{bottom:138px}#goal{top:64px;left:18px;font-size:13px}#compass{max-width:80vw}#tip{bottom:84px;width:max-content}#hud:has(#msg:not(:empty)) #tip{display:none}#bars{right:18px}#hud:has(#map:not([hidden])) #tip{display:none}}
 @media(max-width:560px){dl{grid-template-columns:max-content 1fr}}
-@media(max-height:760px){#title{width:210px}#story{margin-top:6px;font-size:13.5px}#go{margin:8px 0 11px;padding:7px 20px}#go2{margin:-5px 0 10px;padding:6px 18px}dl{margin-bottom:8px;gap:1px 16px;font-size:13px}.opt{margin:3px 0;font-size:13px}small{margin-top:6px}#menu{padding-bottom:2.5vh}}
-@media(max-height:560px){#story{margin-top:8px;font-size:14px}#go2{margin:-6px 0 12px}#title{width:220px}#go{margin:12px 0}dl{margin-bottom:10px}#menu{padding-bottom:3vh}}
+@media(max-height:760px){#title{width:210px}#story{margin-top:6px;font-size:13.5px}#btns{margin:10px 0 12px}#go{padding:7px 18px}#go2,#go3{padding:6px 14px}#mp-panel{padding:9px 12px;margin-bottom:10px}dl{margin-bottom:8px;gap:1px 16px;font-size:13px}.opt{margin:3px 0;font-size:13px}small{margin-top:6px}#menu{padding-bottom:2.5vh}}
+@media(max-height:560px){#story{margin-top:8px;font-size:14px}#btns{margin:10px 0}#title{width:220px}dl{margin-bottom:10px}#menu{padding-bottom:3vh}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="First-person view of the campus"></canvas>
 <canvas id="where"></canvas>
-<div id="touch" hidden><div id="t-top"><button id="t-map" class="tbtn" type="button">Map</button><button id="t-torch" class="tbtn" type="button">Torch</button><button id="t-reset" class="tbtn" type="button" aria-label="Return to gate">Gate</button><button id="t-menu" class="tbtn" type="button" aria-label="Pause menu">Menu</button></div><button id="t-jump" class="tbtn" type="button" aria-label="Jump">Jump</button><button id="t-use" class="tbtn" type="button" hidden>Hold</button></div>
-<div id="hud" hidden><div id="goal"></div><canvas id="compass" hidden aria-hidden="true"></canvas><div id="mark" hidden><i></i><span></span></div><div id="tip" role="status" hidden></div><canvas id="map" hidden aria-label="Paper map of the campus"></canvas><div id="msg" role="status"></div><div id="use" hidden><span></span><div class="bar"><i></i></div></div><div id="bars"><span id="l-torch">Torch</span><div class="bar"><i id="b-t"></i></div><span id="l-breath">Breath</span><div class="bar"><i id="b-s"></i></div><span id="l-noise" class="nz" hidden>Noise</span><div class="bar nz" hidden><i id="b-n"></i></div></div><div id="panel" role="dialog" aria-labelledby="p-t" hidden><div id="p-t"></div><div id="p-d"></div><div id="p-h"></div><div id="p-b"></div></div></div>
+<div id="touch" hidden><div id="t-top"><button id="t-chat" class="tbtn" type="button" hidden>Chat</button><button id="t-map" class="tbtn" type="button">Map</button><button id="t-torch" class="tbtn" type="button">Torch</button><button id="t-reset" class="tbtn" type="button" aria-label="Return to gate">Gate</button><button id="t-menu" class="tbtn" type="button" aria-label="Pause menu">Menu</button></div><button id="t-jump" class="tbtn" type="button" aria-label="Jump">Jump</button><button id="t-use" class="tbtn" type="button" hidden>Hold</button></div>
+<div id="hud" hidden><div id="goal"></div><div id="mp-hud" hidden></div><div id="peers"></div><canvas id="compass" hidden aria-hidden="true"></canvas><div id="mark" hidden><i></i><span></span></div><div id="tip" role="status" hidden></div><canvas id="map" hidden aria-label="Paper map of the campus"></canvas><div id="msg" role="status"></div><div id="use" hidden><span></span><div class="bar"><i></i></div></div><div id="chat" hidden><div id="chat-log"></div><form id="chat-form" hidden><input id="chat-in" type="text" maxlength="120" autocomplete="off"><button id="chat-send" type="submit">Send</button></form></div><div id="bars"><span id="l-torch">Torch</span><div class="bar"><i id="b-t"></i></div><span id="l-breath">Breath</span><div class="bar"><i id="b-s"></i></div><span id="l-noise" class="nz" hidden>Noise</span><div class="bar nz" hidden><i id="b-n"></i></div></div><div id="panel" role="dialog" aria-labelledby="p-t" hidden><div id="p-t"></div><div id="p-d"></div><div id="p-h"></div><div id="p-b"></div></div></div>
 <div id="fade"></div>
 <div id="menu"><div id="box">
  <h1>顺德校区 Shunde Campus</h1><canvas id="title" aria-hidden="true"></canvas>
  <p id="story"></p>
- <button id="go" disabled>Loading</button><button id="go2" type="button" hidden></button><div id="err" role="alert"></div>
+ <div id="btns"><button id="go" disabled>Loading</button><button id="go2" type="button" hidden></button><button id="go3" type="button" hidden></button></div><div id="err" role="alert"></div>
+ <div id="mp-panel" hidden>
+  <div class="mp-row"><label id="mp-lnick" for="mp-nick">昵称</label><input id="mp-nick" type="text" maxlength="16"><button id="mp-outfit" class="mp-btn" type="button"></button></div>
+  <div class="mp-row"><label id="mp-lroom" for="mp-room">房间号</label><input id="mp-room" type="text" maxlength="12"><button id="mp-rand" class="mp-btn" type="button">随机</button><button id="mp-copy" class="mp-btn" type="button">复制链接</button></div>
+  <div class="mp-row"><button id="mp-shift" class="mp-btn pri" type="button">联机夜班</button><button id="mp-walk" class="mp-btn" type="button">联机漫游</button><button id="mp-leave" class="mp-btn dan" type="button" hidden>断开</button></div>
+  <p id="mp-st"></p>
+ </div>
  <dl id="keys"></dl>
  <label class="opt"><span id="o-lang">语言 Language</span><select id="lang"><option value="zh">中文</option><option value="en">English</option></select></label>
  <label class="opt"><span id="o-vol">Volume</span><input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
@@ -244,7 +275,7 @@ const buf=(t,d,u)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t
 function initGL(){gl=cv.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('webgl2');maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
  for(const k in SH){const p=gl.createProgram();SH[k].forEach((s,i)=>{const h=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(k+gl.getShaderInfoLog(h));gl.attachShader(p,h)});gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(k+gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a)}PR[k]={p,u};gl.useProgram(p);if(u.uLM)gl.uniform1i(u.uLM,1);if(u.uExt)gl.uniform4f(u.uExt,X0,X0+META.lm[0]*2,Y0,Y0+META.lm[1]*2)}
- gl.useProgram(PR.room.p);gl.uniform4fv(PR.room.u.uC,RK.flatMap(k=>RM[k].slice(0,4)));gl.uniform1i(PR.room.u.uAt,3);gl.useProgram(PR.sgn.p);gl.uniform1i(PR.sgn.u.uAt,4);signs();monsterMesh();gl.useProgram(PR.stat.p);gl.uniform3fv(PR.stat.u.uC,META.mats.flatMap(m=>m.slice(0,3)));gl.uniform2fv(PR.stat.u.uM,META.mats.flatMap(m=>m.slice(3)));gl.uniform1i(PR.stat.u.uLamp,META.names.indexOf('lampglass'));
+ gl.useProgram(PR.room.p);gl.uniform4fv(PR.room.u.uC,RK.flatMap(k=>RM[k].slice(0,4)));gl.uniform1i(PR.room.u.uAt,3);gl.useProgram(PR.sgn.p);gl.uniform1i(PR.sgn.u.uAt,4);signs();monsterMesh();MP.initGL();gl.useProgram(PR.stat.p);gl.uniform3fv(PR.stat.u.uC,META.mats.flatMap(m=>m.slice(0,3)));gl.uniform2fv(PR.stat.u.uM,META.mats.flatMap(m=>m.slice(3)));gl.uniform1i(PR.stat.u.uLamp,META.names.indexOf('lampglass'));
  const at=(l,n,t,nm,s,o,d)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,nm,s,o);if(d)gl.vertexAttribDivisor(l,1)},va=k=>gl.bindVertexArray(VA[k]=gl.createVertexArray());
  va('stat');buf(gl.ARRAY_BUFFER,D.pos);at(0,3,gl.FLOAT,false,0,0);buf(gl.ARRAY_BUFFER,D.nor);at(1,4,gl.BYTE,true,0,0);buf(gl.ARRAY_BUFFER,D.aux);at(2,4,gl.UNSIGNED_BYTE,true,0,0);buf(gl.ELEMENT_ARRAY_BUFFER,D.idx);cnt.stat=D.idx.length;
  const Q=new Float32Array([0,1].flatMap(a=>[-.5,0,a,.5,0,a,.5,1,a,-.5,0,a,.5,1,a,-.5,1,a])),qb=buf(gl.ARRAY_BUFFER,Q);
@@ -356,7 +387,7 @@ function soundOff(){if(!ac)return;snd.out.gain.setTargetAtTime(0,ac.currentTime,
 const START={x:175.5,y:476,z:0,h:Math.PI,p:.05},me={...START,vz:0,vx:0,vy:0,ground:true,ez:EYE,bob:0,sp:0},keys=new Set(),stick={x:0,y:0};
 function reset(){Object.assign(me,START,{vz:0,vx:0,vy:0,ground:true,ez:EYE,bob:0,sp:0});for(const k in was)was[k]=me[k]}
 const foot=b=>Math.floor(b/Math.PI-.75);let snd=null;const onStep=sp=>snd&&snd.step(surface(),sp>5.5?1:.62+.05*sp*.5);
-function step(dt){if(trans||PANEL||(mode=='shift'&&S&&S.fade>0)){me.vx=me.vy=me.sp=0;return}const K=(...k)=>k.some(q=>keys.has(q))?1:0;let f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown')-stick.y,r=K('KeyD','ArrowRight')-K('KeyA','ArrowLeft')+stick.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
+function step(dt){if(trans||PANEL||MP.chatOpen||(mode=='shift'&&S&&S.fade>0)){me.vx=me.vy=me.sp=0;return}const K=(...k)=>k.some(q=>keys.has(q))?1:0;let f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown')-stick.y,r=K('KeyD','ArrowRight')-K('KeyA','ArrowLeft')+stick.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
  const v=breath(dt,K('ShiftLeft','ShiftRight')||Math.hypot(stick.x,stick.y)>.98,l>.1)?8.5:3.9,s=Math.sin(me.h),c=Math.cos(me.h),a=1-Math.exp(-dt*(me.ground?11:2.5));me.vx+=((s*f+c*r)*v-me.vx)*a;me.vy+=((c*f-s*r)*v-me.vy)*a;
  const ox=me.x,oy=me.y,dry=(x,y)=>floorAt(x,y,me.z+STEP)>-1;let nx=clamp(ox+me.vx*dt,X0+14,X1-14),ny=clamp(oy+me.vy*dt,Y0+14,Y1-14);
  if(!dry(nx,ny)){if(dry(nx,oy))ny=oy;else if(dry(ox,ny))nx=ox;else{nx=ox;ny=oy}}me.x=nx;me.y=ny;push(me);if(!dry(me.x,me.y)){me.x=ox;me.y=oy}
@@ -372,6 +403,7 @@ let tk='';function tuft(){const S=1.35,i0=Math.round(me.x/S/3),j0=Math.round(me.
 /*@OUTDOOR@*/
 /*@MONSTER@*/
 /*@QUEST@*/
+/*@MULTI@*/
 /* ================= the night shift ================= */
 const HOURS=['21:10','21:45','22:20','23:05','23:40','00:15'],LOG=[
  ['教学楼外的路灯亮了。有一盏灯下刚才站着人。','The lamps by the hall came back. One of them had somebody under it.'],
@@ -397,7 +429,7 @@ function startWalk(){Object.assign(QG,{key:'',goal:null,step:'',tour:{}});RIG.on
 function torchKey(){if(mode!='shift'||S.win||S.fade)return;if(!S.torch&&S.batt<=0){say(tr('手电没电了。去配电箱合闸或捡起电池可充满电。','The torch is flat. A switch box or a battery will charge it.'),3000);return}S.torch=!S.torch;fx('click')}
 function mapKey(){if(S&&(S.win||S.fade))return;el.map.hidden=!el.map.hidden;if(!el.map.hidden)drawMap()}
 function hud(){$('#hud').hidden=false;$('#hud').className=mode=='shift'?'':'walk';const h=questHTML();if(el.goal.innerHTML!=h)el.goal.innerHTML=h}
-function powerOn(a){a.on=true;S.fuses--;S.done++;S.batt=1;fx('power');MSG.q.length=0;MSG.end=0;hud();if(S.g.st=='hunt')S.g.st='flee';if(S.done==6){S.win=.001;S.torch=false;ghostAway(1e9);say(tr('这是最后一个配电箱。天快亮了。','That was the last one. It is getting light.'),7000);fx('dawn');el.map.hidden=true}else{say(tr(`${a.zh}：电力已恢复，手电已充满。`,`${a.en}: power is on. Torch charged.`),3400);say(tr(`值班日志 ${HOURS[S.done-1]}：${LOG[a.i][0]}`,`Log, ${HOURS[S.done-1]}. ${LOG[a.i][1]}`),7000)}}
+function powerOn(a,remote,who){if(a.on)return;a.on=true;if(!remote)S.fuses=Math.max(0,S.fuses-1);S.done++;S.batt=1;fx('power');MSG.q.length=0;MSG.end=0;hud();if(S.g.st=='hunt')S.g.st='flee';if(!remote&&MP.on){MP.sendPower(a.i);MP.addChat('sys',tr(`你恢复了${a.zh}的供电！`,`You restored power to ${a.en}!`))}else if(remote&&who){MP.addChat('sys',tr(`${who} 恢复了${a.zh}的供电！`,`${who} restored power to ${a.en}!`))}if(S.done>=6){S.win=.001;S.torch=false;ghostAway(1e9);say(tr('这是最后一个配电箱。天快亮了。','That was the last one. It is getting light.'),7000);fx('dawn');el.map.hidden=true}else{say(remote&&who?tr(`${who} 恢复了${a.zh}供电！手电已充满。`,`${who} restored power to ${a.en}. Torch charged.`):tr(`${a.zh}：电力已恢复，手电已充满。`,`${a.en}: power is on. Torch charged.`),3400);say(tr(`值班日志 ${HOURS[Math.min(5,S.done-1)]}：${LOG[a.i][0]}`,`Log, ${HOURS[Math.min(5,S.done-1)]}. ${LOG[a.i][1]}`),7000)}}
 function fmtTime(t){const m=Math.floor(t/60),s=String(Math.floor(t%60)).padStart(2,'0');return tr(`${m} 分 ${s} 秒`,`${m} min ${s} s`)}
 function finish(win){let best=null;if(win)try{const k='shunde-shift-best',b=+localStorage.getItem(k)||1e9;if(S.t<b){localStorage.setItem(k,S.t);if(b<1e9)best={isNew:1}}else best={isNew:0,t:b}}catch{}
  over={win,t:S.t,caught:S.caught,done:S.done,best};$('#hud').hidden=true;if(snd)snd.dread(0,0);if(document.pointerLockElement)document.exitPointerLock();pause()}
@@ -448,18 +480,19 @@ function drawMap(){const c=el.map;paper??=makePaper();if(c.width!=paper.width){c
  {const y=c.height-16*k,lx=LANG=='zh'?108*k:150*k;q.textAlign='left';q.fillStyle='#b4381f';q.beginPath();q.arc(18*k,y,5*k,0,7);q.fill();q.fillStyle='#d9942b';q.fillRect(lx,y-5*k,10*k,10*k);q.fillStyle='#1c1810';q.fillText(tr('配电箱','switch box'),30*k,y);q.fillText(tr('内有保险丝','fuse inside'),lx+17*k,y)}
  if(QG.lv&&!LV&&QG.goal){const t=trail(700);q.setLineDash([5*k,4*k]);q.lineWidth=2.6*k;q.strokeStyle='#8c2a18';q.beginPath();q.moveTo(me.x-X0,Y1-me.y);t.forEach((p,i)=>{if(i%3==2||i==t.length-1)q.lineTo(p[0]-X0,Y1-p[1])});q.stroke();q.setLineDash([]);q.beginPath();q.arc(QG.goal.mx-X0,Y1-QG.goal.my,11*k,0,7);q.lineWidth=3*k;q.strokeStyle='#8c2a18';q.stroke()}
  if(S&&S.cctv&&!LV&&S.g.st=='hunt'){q.beginPath();q.arc(S.g.x-X0,Y1-S.g.y,8*k,0,7);q.fillStyle='#15120a';q.fill();q.lineWidth=2.5*k;q.strokeStyle='#d8321a';q.stroke()}
+ MP.drawMap(q,k);
  const mx=LV?LV.def.door[0]:me.x,my=LV?LV.def.door[1]:me.y;q.save();q.translate(mx-X0,Y1-my);q.rotate(me.h);q.beginPath();q.moveTo(0,-13*k);q.lineTo(8*k,9*k);q.lineTo(0,4*k);q.lineTo(-8*k,9*k);q.closePath();q.fillStyle='#1c3f66';q.strokeStyle='#f3ead0';q.lineWidth=2*k;q.stroke();q.fill();q.restore()}
 /* menu text and buttons for each state */
-function menu(){const st=$('#story'),a=$('#go'),b=$('#go2');if(a.disabled){a.textContent=tr('加载中…','Loading');return}b.hidden=false;if(over){const[h,p]=overText(over);st.innerHTML=`<b>${h}</b>${p}`;a.textContent=tr('重新开始夜班','New night shift');b.textContent=tr('自由漫游','Free walk')}else if(!begun){st.textContent=tr('全校突发停电。请进入各建筑搜寻备用保险丝，手动恢复六个配电箱的供电，撑过这个夜晚。','The power is out across the campus. Find fuses inside the buildings, turn on six switch boxes and get through the night.');a.textContent=tr('夜班值守','Night shift');b.textContent=tr('自由漫游','Free walk')}else if(mode=='shift'){st.textContent='';a.textContent=tr('继续值守','Continue');b.textContent=tr('结束夜班','Leave the shift')}else{st.textContent='';a.textContent=tr('继续漫游','Continue');b.textContent=tr('夜班值守','Night shift')}}
+function menu(){const st=$('#story'),a=$('#go'),b=$('#go2');if(a.disabled){a.textContent=tr('加载中…','Loading');MP.refreshUI();return}b.hidden=false;if(over){const[h,p]=overText(over);st.innerHTML=`<b>${h}</b>${p}`;a.textContent=tr('重新开始夜班','New night shift');b.textContent=tr('自由漫游','Free walk')}else if(!begun){st.textContent=tr('全校突发停电。请进入各建筑搜寻备用保险丝，手动恢复六个配电箱的供电，撑过这个夜晚。','The power is out across the campus. Find fuses inside the buildings, turn on six switch boxes and get through the night.');a.textContent=tr('夜班值守','Night shift');b.textContent=tr('自由漫游','Free walk')}else if(mode=='shift'){st.textContent='';a.textContent=tr('继续值守','Continue');b.textContent=tr('结束夜班','Leave the shift')}else{st.textContent='';a.textContent=tr('继续漫游','Continue');b.textContent=tr('夜班值守','Night shift')}MP.refreshUI()}
 function applyLang(){document.documentElement.lang=LANG=='zh'?'zh-CN':'en';document.title=tr('南方医科大学顺德校区 · Shunde Campus','Shunde Campus · SMU');$('#lang').value=LANG;
  cv.setAttribute('aria-label',tr('校园第一人称视角','First-person view of the campus'));el.map.setAttribute('aria-label',tr('顺德校区手绘地图','Paper map of the campus'));
- $('#t-map').textContent=tr('地图','Map');$('#t-torch').textContent=tr('手电','Torch');$('#t-reset').textContent=tr('北门','Gate');$('#t-reset').setAttribute('aria-label',tr('返回北门','Return to gate'));$('#t-menu').textContent=tr('菜单','Menu');$('#t-menu').setAttribute('aria-label',tr('暂停菜单','Pause menu'));$('#t-jump').textContent=tr('跳跃','Jump');$('#t-jump').setAttribute('aria-label',tr('跳跃','Jump'));$('#t-use').textContent=tr('互动','Hold');
+ $('#t-chat').textContent=tr('聊天','Chat');$('#t-map').textContent=tr('地图','Map');$('#t-torch').textContent=tr('手电','Torch');$('#t-reset').textContent=tr('北门','Gate');$('#t-reset').setAttribute('aria-label',tr('返回北门','Return to gate'));$('#t-menu').textContent=tr('菜单','Menu');$('#t-menu').setAttribute('aria-label',tr('暂停菜单','Pause menu'));$('#t-jump').textContent=tr('跳跃','Jump');$('#t-jump').setAttribute('aria-label',tr('跳跃','Jump'));$('#t-use').textContent=tr('互动','Hold');$('#chat-send').textContent=tr('发送','Send');
  $('#l-torch').textContent=tr('手电','Torch');$('#l-breath').textContent=tr('体力','Breath');$('#l-noise').textContent=tr('噪音','Noise');
  $('#o-vol').textContent=tr('音量','Volume');$('#o-sens').textContent=tr('鼠标灵敏度','Mouse speed');$('#o-guide').textContent=tr('指引模式','Guide');$('#o-pix').textContent=tr('像素精度','Pixels');
  const gd=$('#guide').options;gd[0].textContent=tr('完整（含空间标记）','Full, with marker');gd[1].textContent=tr('仅罗盘与任务清单','Compass and tasks');gd[2].textContent=tr('关闭','Off');
  const px=$('#pix').options;px[0].textContent=tr('复古粗像素','Very chunky');px[1].textContent=tr('经典像素','Chunky');px[2].textContent=tr('细腻像素','Finer');
  $('#foot').textContent=tr('夜班故事纯属虚构。地图数据 © OpenStreetMap 贡献者 (ODbL)','The night shift story is fiction. Map data © OpenStreetMap contributors (ODbL)');
- $('#keys').innerHTML=coarse?tr('<dt>左拇指</dt><dd>移动</dd><dt>右拇指</dt><dd>转动视角</dd><dt>按钮</dt><dd>地图、手电、跳跃、菜单；靠近配电箱或互动点时会出现互动键。</dd>','<dt>Left thumb</dt><dd>walk</dd><dt>Right thumb</dt><dd>look</dd><dt>Buttons</dt><dd>map, torch, jump, menu. A Hold button appears at a switch box.</dd>'):tr('<dt>W A S D</dt><dd>移动</dd><dt>鼠标</dt><dd>视角，左键互动</dd><dt>Shift</dt><dd>奔跑</dd><dt>Space</dt><dd>跳跃</dd><dt>E</dt><dd>互动 / 开门 / 搜寻</dd><dt>F</dt><dd>开关手电</dd><dt>Tab</dt><dd>校园地图</dd><dt>H</dt><dd>任务提示</dd><dt>N</dt><dd>切换目标</dd><dt>G</dt><dd>切换指引</dd><dt>R</dt><dd>返回北门（自由漫游）</dd><dt>M</dt><dd>静音切换</dd><dt>Esc</dt><dd>暂停菜单</dd>','<dt>W A S D</dt><dd>walk</dd><dt>Mouse</dt><dd>look, click to use</dd><dt>Shift</dt><dd>run</dd><dt>Space</dt><dd>jump</dd><dt>E</dt><dd>use, open, search</dd><dt>F</dt><dd>torch</dd><dt>Tab</dt><dd>map</dd><dt>H</dt><dd>hint</dd><dt>N</dt><dd>next goal</dd><dt>G</dt><dd>guide on or off</dd><dt>R</dt><dd>to the gate (free walk)</dd><dt>M</dt><dd>sound on or off</dd><dt>Esc</dt><dd>pause</dd>');
+ $('#keys').innerHTML=coarse?tr('<dt>左拇指</dt><dd>移动</dd><dt>右拇指</dt><dd>转动视角</dd><dt>按钮</dt><dd>聊天、地图、手电、跳跃、菜单；靠近配电箱或互动点时会出现互动键。</dd>','<dt>Left thumb</dt><dd>walk</dd><dt>Right thumb</dt><dd>look</dd><dt>Buttons</dt><dd>chat, map, torch, jump, menu. A Hold button appears at a switch box.</dd>'):tr('<dt>W A S D</dt><dd>移动</dd><dt>鼠标</dt><dd>视角，左键互动</dd><dt>Shift</dt><dd>奔跑</dd><dt>Space</dt><dd>跳跃</dd><dt>E</dt><dd>互动 / 开门 / 搜寻</dd><dt>F</dt><dd>开关手电</dd><dt>Tab</dt><dd>校园地图</dd><dt>Enter / T</dt><dd>联机聊天</dd><dt>H</dt><dd>任务提示</dd><dt>N</dt><dd>切换目标</dd><dt>G</dt><dd>切换指引</dd><dt>R</dt><dd>返回北门（自由漫游）</dd><dt>M</dt><dd>静音切换</dd><dt>Esc</dt><dd>暂停菜单</dd>','<dt>W A S D</dt><dd>walk</dd><dt>Mouse</dt><dd>look, click to use</dd><dt>Shift</dt><dd>run</dd><dt>Space</dt><dd>jump</dd><dt>E</dt><dd>use, open, search</dd><dt>F</dt><dd>torch</dd><dt>Tab</dt><dd>map</dd><dt>Enter / T</dt><dd>multiplayer chat</dd><dt>H</dt><dd>hint</dd><dt>N</dt><dd>next goal</dd><dt>G</dt><dd>guide on or off</dd><dt>R</dt><dd>to the gate (free walk)</dd><dt>M</dt><dd>sound on or off</dd><dt>Esc</dt><dd>pause</dd>');
  const oldId=QG.goal&&QG.goal.id;QG.key='';cmpKey='';if(LAND&&!LV){plan();if(oldId){const idx=QG.list.findIndex(x=>x.id==oldId);if(idx>=0){QG.pick=idx;aim()}}}
  menu();if(begun&&!over){hud();if(!playing)$('#hud').hidden=true}if(!el.map.hidden&&paper)drawMap()}
 function setLang(v){LANG=v=='en'?'en':'zh';try{localStorage.setItem('shunde-lang',LANG)}catch{}applyLang()}
@@ -476,13 +509,13 @@ function draw(T,cam){const W=innerWidth*devicePixelRatio,Hh=innerHeight*devicePi
  const use=(k,v)=>{const q=PR[k];gl.useProgram(q.p);const U=q.u;if(U.uVP)gl.uniformMatrix4fv(U.uVP,false,VP);if(U.uRes)gl.uniform2f(U.uRes,w,h);if(U.uEye)gl.uniform3fv(U.uEye,e);if(U.uT)gl.uniform1f(U.uT,T);if(U.uR)gl.uniform3fv(U.uR,r);if(U.uU)gl.uniform3fv(U.uU,u);if(U.uF)gl.uniform3fv(U.uF,f);if(U.uFwd)gl.uniform3fv(U.uFwd,f);if(U.uFog)gl.uniform3fv(U.uFog,FOG.map((v,i)=>v+([.092,.112,.136][i]-v)*env.night));if(U.uFd)gl.uniform1f(U.uFd,.0074+.0026*env.night);if(U.uNight)gl.uniform1f(U.uNight,env.night);if(U.uTorch)gl.uniform1f(U.uTorch,env.torch);if(U.uPA){gl.uniform2fv(U.uPA,AREA.flatMap(a=>[a.x,a.y]));gl.uniform1fv(U.uPw,AREA.map(a=>a.pw))}gl.bindVertexArray(VA[v||k]);return U};
  if(LV){drawRoom(use,w,h,N,T);return}
  let U=use('sky','none');gl.uniform2f(U.uK,w/h/t,1/t);gl.drawArrays(gl.TRIANGLES,0,3);
- gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);use('stat');gl.drawElements(gl.TRIANGLES,cnt.stat,gl.UNSIGNED_INT,0);use('sgn');gl.drawElements(gl.TRIANGLES,SGN.n,gl.UNSIGNED_INT,0);drawFigure(use,null,-1);use('spr','tree');gl.drawArraysInstanced(gl.TRIANGLES,0,12,cnt.tree);if(tuftN){gl.bindVertexArray(VA.tuft);gl.drawArraysInstanced(gl.TRIANGLES,0,12,tuftN)}
+ gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);use('stat');gl.drawElements(gl.TRIANGLES,cnt.stat,gl.UNSIGNED_INT,0);use('sgn');gl.drawElements(gl.TRIANGLES,SGN.n,gl.UNSIGNED_INT,0);drawFigure(use,null,-1);MP.draw(use,null,-1);use('spr','tree');gl.drawArraysInstanced(gl.TRIANGLES,0,12,cnt.tree);if(tuftN){gl.bindVertexArray(VA.tuft);gl.drawArraysInstanced(gl.TRIANGLES,0,12,tuftN)}
  for(const b of bills){U=use('bill');gl.uniform4f(U.uB,b.x,b.y,b.z,b.s);gl.uniform1f(U.uL,b.l);gl.uniform1f(U.uA,b.a);gl.uniform1f(U.uIn,-1);gl.drawArrays(gl.TRIANGLES,0,6)}
  use('wire');gl.drawArrays(gl.LINES,0,cnt.wire);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);U=use('glow');gl.uniform1f(U.uSz,5);gl.uniform4f(U.uTint,1,.667,.314,0);gl.drawArraysInstanced(gl.TRIANGLES,0,6,cnt.glow);
  for(const b of beacons){U=use('glow','beac');gl.uniform1f(U.uSz,b.s);gl.uniform4f(U.uTint,...b.c,1);gl.vertexAttrib3f(1,b.x,b.y,b.z);gl.drawArraysInstanced(gl.TRIANGLES,0,6,1)}gl.depthMask(true);gl.disable(gl.BLEND);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);U=use('post','none');gl.uniform1i(U.uS,2);gl.uniform1i(U.uN,N);gl.drawArrays(gl.TRIANGLES,0,3)}
 function drawRoom(use,w,h,N){const L=lit(),fog=[.016,.019,.024].map((v,i)=>v+([.36,.36,.33][i]-v)*L);gl.enable(gl.DEPTH_TEST);gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const set=(U,l)=>{if(U.uFog)gl.uniform3fv(U.uFog,fog);if(U.uFd)gl.uniform1f(U.uFd,.036-.026*L)};let U=use('room','none');set(U);gl.uniform1f(U.uLit,L);gl.uniform1f(U.uGas,LV.gas||0);if(ROOMVAO){gl.bindVertexArray(ROOMVAO.v);gl.drawElements(gl.TRIANGLES,ROOMVAO.n,gl.UNSIGNED_INT,0)}drawFigure(use,set,L);
+ const set=(U,l)=>{if(U.uFog)gl.uniform3fv(U.uFog,fog);if(U.uFd)gl.uniform1f(U.uFd,.036-.026*L)};let U=use('room','none');set(U);gl.uniform1f(U.uLit,L);gl.uniform1f(U.uGas,LV.gas||0);if(ROOMVAO){gl.bindVertexArray(ROOMVAO.v);gl.drawElements(gl.TRIANGLES,ROOMVAO.n,gl.UNSIGNED_INT,0)}drawFigure(use,set,L);MP.draw(use,set,L);
  for(const b of bills){U=use('bill');set(U);gl.uniform4f(U.uB,b.x,b.y,b.z,b.s);gl.uniform1f(U.uL,b.l);gl.uniform1f(U.uA,b.a);gl.uniform1f(U.uIn,L);gl.drawArrays(gl.TRIANGLES,0,6)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);for(const b of beacons){U=use('glow','beac');set(U);gl.uniform1f(U.uSz,b.s);gl.uniform4f(U.uTint,...b.c,1);gl.vertexAttrib3f(1,b.x,b.y,b.z);gl.drawArraysInstanced(gl.TRIANGLES,0,6,1)}gl.depthMask(true);gl.disable(gl.BLEND);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);U=use('post','none');gl.uniform1i(U.uS,2);gl.uniform1i(U.uN,N);gl.uniform1f(U.uNight,1-L);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -494,12 +527,12 @@ function camera(t){const sp=mix('sp',t),bob=mix('bob',t),b=Math.min(1,sp/4);retu
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000||0);last=now;
  if(playing){acc+=dt;while(acc>=1/60){for(const k in was)was[k]=me[k];step(1/60);world(1/60);shift(1/60);if(!playing){acc=0;break}acc-=1/60}where(now);if(snd)snd.update(now/1000);
   slow=dt>.026?slow+1:Math.max(0,slow-1);if(slow>90&&SS>2){SS=2;slow=0}}   /* slower graphics chips: lighter smoothing */
- if(playing){shiftFrame(now);figure(dt)}if(!LV)tuft();draw(now/1000,camera(playing?acc*60:1));guide(dt,now)}
+ if(playing){shiftFrame(now);figure(dt)}MP.tick(dt,now);if(!LV)tuft();draw(now/1000,camera(playing?acc*60:1));MP.projectTags(now);guide(dt,now)}
 /* ================= input ================= */
 let lock=false,drag=null,touchJump=false;const touches=new Map(),coarse=matchMedia('(pointer:coarse)').matches;
 if(coarse)document.body.classList.add('touch');
 function play(){playing=true;hud();acc=0;for(const k in was)was[k]=me[k];soundOn();$('#menu').hidden=true;$('#touch').hidden=!coarse;$('#t-reset').hidden=mode=='shift';$('#t-torch').hidden=mode!='shift';if(mode!='shift')$('#t-use').hidden=true;cv.focus();if(!coarse){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}}
-function pause(){playing=false;closePanel();soundOff();keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;$('#touch').hidden=true;$('#t-use').hidden=true;useKey=false;$('#hud').hidden=true;$('#where').classList.remove('on');$('#menu').hidden=false;menu();$('#go').focus()}
+function pause(){playing=false;closePanel();MP.closeChat();soundOff();keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;$('#touch').hidden=true;$('#t-use').hidden=true;useKey=false;$('#hud').hidden=true;$('#where').classList.remove('on');$('#menu').hidden=false;menu();$('#go').focus()}
 const look=(dx,dy,k=1)=>{const s=.0021*$('#sens').value*k;me.h+=dx*s;me.p=clamp(me.p-dy*s,-1.5,1.5)};
 $('#lang').addEventListener('change',()=>setLang($('#lang').value));$('#guide').value=QG.lv;$('#guide').addEventListener('change',()=>setGuide(+$('#guide').value,true));$('#go').onclick=mainButton;$('#go2').onclick=secondButton;
 $('#vol').addEventListener('input',()=>{if(+$('#vol').value>0)muted=false;if(ac&&playing)soundOn()});
@@ -508,14 +541,14 @@ $('#t-menu').addEventListener('pointerdown',e=>{e.preventDefault();pause()});
 $('#t-reset').addEventListener('pointerdown',e=>{e.preventDefault();if(trans)return;if(LV)restoreOutside();reset()});
 $('#t-jump').addEventListener('pointerdown',e=>{e.preventDefault();touchJump=true});
 for(const k of['pointerup','pointercancel','pointerleave'])$('#t-jump').addEventListener(k,()=>{touchJump=false});
-document.addEventListener('pointerlockchange',()=>{const was=lock;lock=document.pointerLockElement==cv;if(was&&!lock&&playing)pause()});
-document.addEventListener('mousemove',e=>{if(playing&&lock&&!PANEL&&!trans)look(e.movementX,e.movementY)});
-cv.addEventListener('pointerdown',e=>{if(!playing||PANEL||trans)return;if(e.pointerType=='mouse'){if(e.button!==0)return;if(lock&&!PANEL)useKey=usePress=true;if(!lock){drag=1;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}return}cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,mv:e.clientX<innerWidth*.45})});
-addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(drag&&!lock&&playing&&!PANEL&&!trans)look(e.movementX,e.movementY,2);return}const t=touches.get(e.pointerId);if(!t||PANEL||trans)return;if(t.mv){stick.x=clamp((e.clientX-t.ox)/60,-1,1);stick.y=clamp((e.clientY-t.oy)/60,-1,1)}else look(e.clientX-t.x,e.clientY-t.y,2.6);t.x=e.clientX;t.y=e.clientY});
+document.addEventListener('pointerlockchange',()=>{const was=lock;lock=document.pointerLockElement==cv;if(was&&!lock&&playing&&!MP.chatOpen)pause()});
+document.addEventListener('mousemove',e=>{if(playing&&lock&&!PANEL&&!trans&&!MP.chatOpen)look(e.movementX,e.movementY)});
+cv.addEventListener('pointerdown',e=>{if(!playing||PANEL||trans||MP.chatOpen)return;if(e.pointerType=='mouse'){if(e.button!==0)return;if(lock&&!PANEL)useKey=usePress=true;if(!lock){drag=1;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}return}cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,mv:e.clientX<innerWidth*.45})});
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(drag&&!lock&&playing&&!PANEL&&!trans&&!MP.chatOpen)look(e.movementX,e.movementY,2);return}const t=touches.get(e.pointerId);if(!t||PANEL||trans||MP.chatOpen)return;if(t.mv){stick.x=clamp((e.clientX-t.ox)/60,-1,1);stick.y=clamp((e.clientY-t.oy)/60,-1,1)}else look(e.clientX-t.x,e.clientY-t.y,2.6);t.x=e.clientX;t.y=e.clientY});
 for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointerType=='mouse'&&lock)useKey=false;drag=null;const t=touches.get(e.pointerId);if(t&&t.mv)stick.x=stick.y=0;touches.delete(e.pointerId)});
-addEventListener('keydown',e=>{if(!playing)return;if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if(e.code=='KeyR'&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'){useKey=true;if(!e.repeat)usePress=true}if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){keys.add(e.code);e.preventDefault()}});
-addEventListener('keyup',e=>{keys.delete(e.code);if(e.code=='KeyE')useKey=false});addEventListener('blur',()=>{keys.clear();useKey=false;touchJump=false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){if(document.pointerLockElement)document.exitPointerLock();pause()}});cv.addEventListener('contextmenu',e=>e.preventDefault());
-applyLang();
+addEventListener('keydown',e=>{if(!playing)return;if(MP.chatOpen){if(e.code=='Escape'){e.preventDefault();MP.closeChat()}return}if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if((e.code=='Enter'||e.code=='NumpadEnter'||e.key=='Enter'||e.code=='KeyT')&&MP.on&&!PANEL&&!trans){e.preventDefault();if(!e.repeat)MP.openChat();return}if(e.code=='KeyR'&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'){useKey=true;if(!e.repeat)usePress=true}if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){keys.add(e.code);e.preventDefault()}});
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.code=='KeyE')useKey=false});addEventListener('blur',()=>{keys.clear();useKey=false;touchJump=false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!MP.on){if(document.pointerLockElement)document.exitPointerLock();pause()}});cv.addEventListener('contextmenu',e=>e.preventDefault());
+MP.init();applyLang();
 /* ================= start ================= */
 (async()=>{try{const s=atob($('#data').textContent.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);$('#data').remove();
  const ab=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(),V=(k,T)=>new T(ab,META.parts[k][0],META.parts[k][1]);
