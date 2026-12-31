@@ -1,0 +1,39 @@
+# 南方医科大学顺德校区 3D 校园漫游与夜班值守 | SMU Shunde Campus 3D
+
+一款纯 WebGL 2 构建的南方医科大学（顺德校区）第一人称 3D 校园探索与「夜班值守」生存解谜网页游戏，支持 **中文 / English** 实时双语切换，打开浏览器即可直接游玩。
+
+A pure WebGL 2 first-person 3D exploration & "Night Shift" survival puzzle game set in **Southern Medical University (Shunde Campus)**, with live **Chinese / English** bilingual support. Play directly in any modern browser.
+
+## 立即游玩 / Play Online
+
+👉 **[点击直接游玩 / Play Now](https://jiangduojiangduo-cloud.github.io/SMU-Shunde-Campus/)**
+
+## 特色内容 / Features
+
+- **双模式游玩 / Two Modes**：
+  - **夜班值守（Night Shift）**：全校突发停电，探索 8 栋可进入的校园建筑解谜寻找备用保险丝，恢复 6 处配电箱供电并撑过黑夜。
+  - **自由漫游（Free Walk）**：白昼自由游览顺德校区，参观校内标志性建筑与景观。
+- **真实校园地标 / Authentic Campus Landmarks**：北大门（含双面校名匾额、门卫岗亭与石狮）、影壁墙、校训石、中轴线升旗广场、行政楼、紫荆坛、图书馆、医学生誓言碑与蛇杖雕塑、凌云塔、虹桥、景湖荷塘、春华堂、秋实堂、陶然轩、四大书院文化碑、校巴候车亭与校巴、校园快递驿站、田径场与体育馆等。
+- **中英双语切换 / Bilingual UI**：在开始菜单或暂停菜单中可随时切换中文 / English，界面、任务清单、罗盘、提示、建筑解谜与手绘地图同步切换。
+- **桌面端与移动端适配 / Desktop & Touch Controls**：支持键鼠操作与触屏虚拟按键。
+
+## 操作说明 / Controls
+
+| 按键 / Key | 说明 / Action |
+| --- | --- |
+| `W A S D` | 移动 / Walk |
+| `鼠标 Mouse` | 转动视角，左键互动 / Look, click to use |
+| `Shift` | 奔跑 / Run |
+| `Space` | 跳跃 / Jump |
+| `E` | 互动、开门、搜寻 / Use, open, search |
+| `F` | 开关手电 / Torch |
+| `Tab` | 打开校园手绘地图 / Paper map |
+| `H` | 获取提示 / Hint |
+| `N` | 切换下一个目标 / Next goal |
+| `G` | 切换指引模式 / Guide mode |
+| `Esc` | 暂停菜单 / Pause menu |
+
+## 声明 / Credits
+
+- 夜班故事纯属虚构 / The night shift story is fiction.
+- 地图基础数据来源于 OpenStreetMap 贡献者 (ODbL) / Map data © OpenStreetMap contributors (ODbL).

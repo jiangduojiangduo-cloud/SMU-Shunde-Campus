@@ -1,0 +1,11 @@
+# Local large/generated artifacts (docs/index.html is the published single-file build)
+renders/
+*.blend
+*.blend1
+campus_game.html
+campus_3d_map.html
+data/osm_campus.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
