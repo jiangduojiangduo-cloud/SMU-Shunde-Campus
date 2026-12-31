@@ -17,11 +17,12 @@ const PCLIPS={
 };
 class AvatarRig{
  constructor(){this.M=new Float32Array(16*16);for(let i=0;i<16;i++)this.M[i*16]=this.M[i*16+5]=this.M[i*16+10]=this.M[i*16+15]=1;this.t=Math.random()*20;this.ph=0;this.w={};this.x=this.y=this.z=this.h=this.pitch=0}
- update(dt,sp,torch){this.t+=dt;const clip=sp>4.8?'run':sp>.35?'walk':'idle',e=1-Math.exp(-dt*10);if(!Object.keys(this.w).length)this.w[clip]=1;
+ update(dt,sp,torch,crouch){this.t+=dt;const clip=sp>4.8?'run':sp>.35?'walk':'idle',e=1-Math.exp(-dt*10);if(!Object.keys(this.w).length)this.w[clip]=1;
   for(const c in PCLIPS){const v=this.w[c]||0,n=v+((c==clip?1:0)-v)*e;if(n>.005)this.w[c]=n;else delete this.w[c]}
   const stride=1.6+1.2*clamp((sp-2)/4,0,1);this.ph+=sp*dt/stride*TAU;
   const P={dz:0};for(const b of HBN)P[b]=[0,0,0];let W=0;for(const c in this.w)W+=this.w[c];
   for(const c in this.w){const q=PCLIPS[c](this.t,this.ph),w=this.w[c]/W;P.dz+=q.dz*w;for(const b in q)if(b!='dz')for(let i=0;i<3;i++)P[b][i]+=q[b][i]*w}
+  if(crouch){P.dz-=.32;P.chest[0]+=.32;P.legL[0]-=.55;P.shinL[0]+=.95;P.legR[0]-=.55;P.shinR[0]+=.95}
   P.head[0]+=clamp(-this.pitch*.6,-.5,.5);
   if(torch){P.armR[0]=-1.05+clamp(-this.pitch*.7,-.5,.5);P.foreR[0]=-.35}
   const T=new Float32Array(16),L=new Float32Array(16),s=Math.sin(this.h),c=Math.cos(this.h),base=[c,-s,0,0,s,c,0,0,0,0,1,0,this.x,this.y,this.z,1];
@@ -70,7 +71,7 @@ function randId(){return Math.random().toString(36).slice(2,10)}
 
 const MP={
  on:false,state:'off',room:'',id:randId(),nick:'',outfit:0,ws:null,relayIdx:0,pingT:0,pubT:0,reconnT:0,
- peers:new Map(),chatLog:[],chatOpen:false,panelOpen:false,tags:[],
+ peers:new Map(),pings:[],chatLog:[],chatOpen:false,panelOpen:false,tags:[],
  init(){
   try{
    this.nick=localStorage.getItem('shunde-nick')||'';
@@ -217,13 +218,23 @@ const MP={
   }else if(d.t=='p'){
    if(!p.hasPos){p.x=p.tx=d.x;p.y=p.ty=d.y;p.z=p.tz=d.z;p.h=p.th=d.h;p.hasPos=true;p.rig.x=d.x;p.rig.y=d.y;p.rig.z=d.z;p.rig.h=d.h}
    else{p.tx=d.x;p.ty=d.y;p.tz=d.z;p.th=d.h}
-   p.p=d.p||0;p.sp=d.sp||0;p.lv=d.lv||'';p.torch=d.tr?1:0;
+   p.p=d.p||0;p.sp=d.sp||0;p.lv=d.lv||'';p.torch=d.tr?1:0;p.cr=d.cr?1:0;
    if(isNew)this.refreshUI();
   }else if(d.t=='ch'&&d.s){
    const txt=String(d.s).slice(0,120);
    p.bub=txt;p.bubT=now+5500;
    this.addChat('msg',txt,p.n,MP_OUTFITS[p.o].dot);
    if(snd)fx('page');
+  }else if(d.t=='fl'){
+   spawnFlare(d.x,d.y,d.z,d.vx||0,d.vy||0,d.vz||0,d.lv||'',true);
+   this.addChat('sys',tr(`${p.n} 投掷了声光诱饵！`,`${p.n} tossed a decoy flare!`));
+  }else if(d.t=='pg'){
+   this.pings.push({x:d.x,y:d.y,z:d.z||1.5,lv:d.lv||'',who:p.n,t:now+7500});
+   if(snd)fx('beep');
+   const b=d.lv&&PLACES[d.lv];
+   this.addChat('sys',tr(`⚡ ${p.n} 发出集合信号${b?'（'+pn(b)+'）':''}！`,`⚡ ${p.n} sent a team ping${b?' ('+pn(b)+')':''}!`));
+  }else if(d.t=='ct'){
+   this.addChat('sys',tr(`⚠️ ${p.n} 在黑暗中遭遇了袭击！`,`⚠️ ${p.n} was caught in the dark!`));
   }else if(d.t=='pw'&&mode=='shift'&&S&&!S.win){
    const a=AREA[d.i];if(a&&!a.on){powerOn(a,true,p.n)}
   }else if(d.t=='cctv'&&mode=='shift'&&S&&!S.cctv){
@@ -236,18 +247,28 @@ const MP={
    this.addChat('sys',tr(`${p.n} 在${bn||'建筑内'}找到了备用保险丝！`,`${p.n} found a fuse${bn?' in '+bn:''}!`));
   }else if(d.t=='st'&&mode=='shift'&&S&&!S.win){
    let chg=false;
-   if(Array.isArray(d.on))d.on.forEach((v,i)=>{if(v&&AREA[i]&&!AREA[i].on){AREA[i].on=true;AREA[i].pw=1;S.done++;chg=true}});
+   if(Array.isArray(d.on))d.on.forEach((v,i)=>{if(v&&AREA[i]&&!AREA[i].on){AREA[i].on=true;AREA[i].pw=AREA[i].p0=1;S.done++;chg=true}});
    if(d.cctv&&!S.cctv){S.cctv=true;chg=true}
    if(chg){if(S.done>=6){S.win=.001;S.torch=false;ghostAway(1e9);fx('dawn')}hud()}
   }
  },
  sendPose(force){
   if(this.state!='ready')return;
-  this.send({t:'p',n:this.nick,o:this.outfit,m:mode,x:+me.x.toFixed(2),y:+me.y.toFixed(2),z:+me.z.toFixed(2),h:+me.h.toFixed(2),p:+me.p.toFixed(2),sp:+me.sp.toFixed(1),lv:LV?LV.key:'',tr:S&&S.torch?1:0});
+  this.send({t:'p',n:this.nick,o:this.outfit,m:mode,x:+me.x.toFixed(2),y:+me.y.toFixed(2),z:+me.z.toFixed(2),h:+me.h.toFixed(2),p:+me.p.toFixed(2),sp:+me.sp.toFixed(1),lv:LV?LV.key:'',tr:S&&S.torch?1:0,cr:me.crouch?1:0});
  },
  sendPower(i){this.send({t:'pw',i})},
  sendCCTV(){this.send({t:'cctv'})},
  sendFuse(b){this.send({t:'ev',k:'fuse',b:b||''})},
+ sendFlare(x,y,z,vx,vy,vz,lv){this.send({t:'fl',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),vx:+vx.toFixed(2),vy:+vy.toFixed(2),vz:+vz.toFixed(2),lv})},
+ sendCaught(){this.send({t:'ct'})},
+ sendPing(){
+  if(!this.on)return;
+  const lv=LV?LV.key:'';
+  this.send({t:'pg',x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+(me.z+1.6).toFixed(1),lv});
+  this.pings.push({x:me.x,y:me.y,z:me.z+1.6,lv,who:this.nick,t:performance.now()+7500});
+  if(snd)fx('beep');
+  this.addChat('sys',tr('⚡ 你发出了团队集合信号！','⚡ You sent a team ping!'));
+ },
  addChat(kind,txt,who,col){
   this.chatLog.push({kind,txt,who,col,t:performance.now()});
   if(this.chatLog.length>6)this.chatLog.shift();
@@ -307,12 +328,17 @@ const MP={
    else{p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.z+=(p.tz-p.z)*e}
    let dh=((p.th-p.h+Math.PI*5)%TAU)-Math.PI;p.h+=dh*e;
    p.rig.x=p.x;p.rig.y=p.y;p.rig.z=p.z;p.rig.h=p.h;p.rig.pitch=p.p;
-   p.rig.update(dt,p.sp,p.torch);
+   p.rig.update(dt,p.sp,p.torch,p.cr);
    /* peer flashlight glow beacon when in same space */
    if(p.lv==myLv&&p.torch){
     const fx2=p.x+Math.sin(p.h)*.5,fy2=p.y+Math.cos(p.h)*.5;
-    beacons.push({x:fx2,y:fy2,z:p.z+1.35,s:2.1,c:[.95,.85,.55]});
+    beacons.push({x:fx2,y:fy2,z:p.z+(p.cr?.95:1.35),s:2.1,c:[.95,.85,.55]});
    }
+  }
+  /* active team pings glow in 3D space */
+  for(let i=this.pings.length-1;i>=0;i--){
+   const pg=this.pings[i];if(now>pg.t){this.pings.splice(i,1);continue}
+   if(pg.lv==myLv){const pu=.75+.25*Math.sin(now/120);beacons.push({x:pg.x,y:pg.y,z:pg.z+.5,s:3.5*pu,c:[.35*pu,.75*pu,1*pu]})}
   }
   if(removed)this.refreshUI();
  },
@@ -362,6 +388,13 @@ const MP={
    q.font=`bold ${11.5*k}px "SimHei","Microsoft YaHei","Lucida Console",Consolas,monospace`;
    q.textAlign='center';q.lineWidth=3.5*k;q.strokeStyle='#d2c59d';q.strokeText(lbl,x,y-14*k);
    q.fillStyle='#15120a';q.fillText(lbl,x,y-14*k);
+  }
+  const now=performance.now();
+  for(const pg of this.pings){
+   if(now>pg.t)continue;
+   const b=pg.lv&&PLACES[pg.lv],px=b?b.door[0]:pg.x,py=b?b.door[1]:pg.y,x=px-X0,y=Y1-py;
+   const r=(10+8*((now%900)/900))*k;
+   q.beginPath();q.arc(x,y,r,0,7);q.strokeStyle='#2b82d9';q.lineWidth=3*k;q.stroke();
   }
  },
  refreshUI(){
