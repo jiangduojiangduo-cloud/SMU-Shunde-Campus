@@ -123,8 +123,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),[X0,X1,Y0,Y1]=META.ext;
 let LANG='zh',DIFF_ID=1;try{const s=localStorage.getItem('shunde-lang');if(s=='zh'||s=='en')LANG=s;const d=localStorage.getItem('shunde-diff');if(d=='0'||d=='1'||d=='2')DIFF_ID=+d}catch{}
 const DIFFS=[
  {zh:'标准',en:'Standard',lives:3,batt:105,spd:1.0,resp:1.0,burn:1.3,surge:0,limit:0,flares:2,hear:0,lampK:1.0,noiseK:1.0},
- {zh:'困难',en:'Hard',lives:2,batt:78,spd:1.22,resp:.72,burn:1.65,surge:1,limit:720,flares:2,hear:1.0,lampK:.86,noiseK:1.3},
- {zh:'噩梦',en:'Nightmare',lives:1,batt:64,spd:1.38,resp:.55,burn:1.95,surge:2,limit:540,flares:3,hear:1.5,lampK:.70,noiseK:1.6}
+ {zh:'困难',en:'Hard',lives:2,batt:78,spd:1.22,resp:.72,burn:1.65,surge:1,limit:1800,flares:2,hear:1.0,lampK:.86,noiseK:1.3},
+ {zh:'噩梦',en:'Nightmare',lives:1,batt:64,spd:1.38,resp:.55,burn:1.95,surge:2,limit:1500,flares:3,hear:1.5,lampK:.70,noiseK:1.6}
 ];
 const curDiff=()=>DIFFS[S?S.diff:DIFF_ID]||DIFFS[1];
 const tr=(zh,en)=>LANG=='zh'?zh:en,pn=a=>LANG=='zh'?a.zh:a.en;
