@@ -58,8 +58,8 @@ function goOut(){if(trans)return;$('#fade').classList.add('on');if(snd)snd.fx.do
 function caption(zh,en){place=null;placeT=performance.now()+3600;pixText($('#where'),[{t:zh,s:20,b:1,c:'#e0c077'},{t:en,s:12,c:'#d6d2c0'}],innerHeight<760?2:3);$('#where').classList.add('on')}
 /* ---- noise and the figure indoors ---- */
 const SPOTS_ZH={
- motto:'影壁墙：「博学笃行，尚德济世」——南方医科大学校训。',
- stone:'校训石：「博学笃行，尚德济世」——顺德校区北门广场标志性景观。',
+ motto:'影壁墙：「南方医科大学」——博学笃行，尚德济世。',
+ stone:'校名石：「南方医科大学·顺德校区」——北门入口广场标志性校名石。',
  flag:'中轴线升旗广场：校园重大节日与升旗仪式在此举行。',
  oath:'医学生誓言碑：「健康所系，性命相托」——生命之光蛇杖雕塑。',
  bus:'南方医科大学校巴候车亭：顺德校区 ⇄ 广州本部（07:00 - 21:30）。',

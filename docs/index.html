@@ -92,7 +92,7 @@ body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right
 #t-use{position:fixed;right:20px;bottom:92px;min-width:74px;min-height:54px;z-index:2}#t-crouch{position:fixed;right:104px;bottom:24px;min-width:68px;min-height:54px;z-index:2}#t-flare{position:fixed;right:104px;bottom:92px;min-width:68px;min-height:54px;z-index:2}#t-use[hidden],#t-torch[hidden],#t-map[hidden],#t-reset[hidden],#t-flare[hidden],#t-crouch[hidden]{display:none}
 @media(max-width:760px){#where{bottom:138px}#goal{top:64px;left:18px;font-size:13px}#compass{max-width:80vw}#tip{bottom:84px;width:max-content}#hud:has(#msg:not(:empty)) #tip{display:none}#bars{right:18px}body:not(.touch) #bars{bottom:62px}#gear{gap:4px}.gbtn{padding:5px 6px;font-size:11.5px}}
 @media(max-width:560px){dl{grid-template-columns:max-content 1fr}}
-@media(max-height:760px){#title{width:210px}#story{margin-top:6px;font-size:13.5px}#btns{margin:10px 0 12px}#go{padding:7px 18px}#go2,#go3{padding:6px 14px}#mp-panel{padding:9px 12px;margin-bottom:10px}dl{margin-bottom:8px;gap:1px 16px;font-size:13px}.opt{margin:3px 0;font-size:13px}small{margin-top:6px}#menu{padding-bottom:2.5vh}}
+@media(max-height:760px){#title{width:260px}#story{margin-top:6px;font-size:13.5px}#btns{margin:10px 0 12px}#go{padding:7px 18px}#go2,#go3{padding:6px 14px}#mp-panel{padding:9px 12px;margin-bottom:10px}dl{margin-bottom:8px;gap:1px 16px;font-size:13px}.opt{margin:3px 0;font-size:13px}small{margin-top:6px}#menu{padding-bottom:2.5vh}}
 @media(max-height:560px){#story{margin-top:8px;font-size:14px}#btns{margin:10px 0}#title{width:220px}dl{margin-bottom:10px}#menu{padding-bottom:3vh}}
 </style>
 </head>
@@ -104,7 +104,7 @@ body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right
 <div id="flash"></div>
 <div id="fade"></div>
 <div id="menu"><div id="box">
- <h1>顺德校区 Shunde Campus</h1><canvas id="title" aria-hidden="true"></canvas>
+ <h1>南方医科大学 · 顺德校区 Shunde Campus</h1><canvas id="title" aria-hidden="true"></canvas>
  <p id="story"></p>
  <div id="btns"><button id="go" disabled>Loading</button><button id="go2" type="button" hidden></button><button id="go3" type="button" hidden></button></div><div id="err" role="alert"></div>
  <div id="mp-panel" hidden>
@@ -138,7 +138,7 @@ function pixText(c,lines,scale){const g=c.getContext('2d',{willReadFrequently:tr
  c.width=Math.ceil(w)+3;c.height=h;let y=1;for(const l of lines){g.font=f(l);g.textBaseline='top';g.fillStyle=l.c;g.fillText(l.t,1,y);y+=l.s+(l.gap||3)}
  const d=g.getImageData(0,0,c.width,c.height),p=d.data,on=new Uint8Array(c.width*c.height);for(let i=0;i<on.length;i++){on[i]=p[i*4+3]>105;p[i*4+3]=on[i]?255:0}
  for(let i=c.width+1;i<on.length;i++)if(!on[i]&&on[i-c.width-1]){p[i*4]=p[i*4+1]=p[i*4+2]=12;p[i*4+3]=255}g.putImageData(d,0,0);c.style.width=c.width*scale+'px'}
-pixText($('#title'),[{t:'顺德校区',s:32,b:1,c:'#d9b566',gap:4},{t:'SHUNDE CAMPUS',s:14,b:1,c:'#d6d2c0'}],3);
+pixText($('#title'),[{t:'南方医科大学',s:28,b:1,c:'#d9b566',gap:4},{t:'顺德校区 · SHUNDE CAMPUS',s:12,b:1,c:'#d6d2c0'}],2.5);
 /* ================= textures, painted in code ================= */
 const TS=128,NL=34;
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -476,8 +476,8 @@ function goOut(){if(trans)return;$('#fade').classList.add('on');if(snd)snd.fx.do
 function caption(zh,en){place=null;placeT=performance.now()+3600;pixText($('#where'),[{t:zh,s:20,b:1,c:'#e0c077'},{t:en,s:12,c:'#d6d2c0'}],innerHeight<760?2:3);$('#where').classList.add('on')}
 /* ---- noise and the figure indoors ---- */
 const SPOTS_ZH={
- motto:'影壁墙：「博学笃行，尚德济世」——南方医科大学校训。',
- stone:'校训石：「博学笃行，尚德济世」——顺德校区北门广场标志性景观。',
+ motto:'影壁墙：「南方医科大学」——博学笃行，尚德济世。',
+ stone:'校名石：「南方医科大学·顺德校区」——北门入口广场标志性校名石。',
  flag:'中轴线升旗广场：校园重大节日与升旗仪式在此举行。',
  oath:'医学生誓言碑：「健康所系，性命相托」——生命之光蛇杖雕塑。',
  bus:'南方医科大学校巴候车亭：顺德校区 ⇄ 广州本部（07:00 - 21:30）。',
@@ -639,11 +639,11 @@ function signs(){const S=2048,c=document.createElement('canvas');c.width=c.heigh
   if(m=k.match(/^board(\d)$/)){R('#dcd4b8',0,0,w,h);const J=[['通知  Notice',['图书馆开放时间 8:00–22:00','Library hours 8:00–22:00','请保管好个人物品']],['校园平面图  Campus map',[]],['社团活动  Clubs',['篮球 · 合唱 · 摄影','Basketball, choir, photography','周六下午 体育馆集合']],['节约用水  Save water',['随手关闭水龙头','Turn the tap off after use','垃圾分类 从我做起']]][+m[1]];R('#8c2a18',0,0,w,h*.2);T(J[0],w/2,h*.105,h*.13,'#f3e6c4',{w:w*.9});
    if(J[1].length){J[1].forEach((t,i)=>T(t,w*.05,h*(.33+i*.13),h*.088,'#2f2617',{a:'left',b:0,w:w*.55}));for(let i=0;i<6;i++){const x=w*(.63+(i%3)*.12),y=h*(.27+(i/3|0)*.36);R('#b9ad8c',x+2,y+2,w*.1,h*.3);R(['#eee8d2','#c9d6d6','#e6cfa6','#d9e0c4'][r()*4|0],x,y,w*.1,h*.3);for(let j=0;j<5;j++)R('#5d584a',x+4,y+h*(.05+j*.045),w*(.04+r()*.04),2);R('#b4281a',x+w*.045,y-2,5,5)}R('#8c2a18',w*.05,h*.78,w*.52,3)}
    else{paper??=makePaper();g.drawImage(paper,w*.18,h*.22,w*.78,h*.76);for(const p of AREA){R('#b4281a',w*.18+(p.x-X0)/(X1-X0)*w*.78-3,h*.22+(Y1-p.y)/(Y1-Y0)*h*.76-3,6,6)}}return 0}
-  if(m=k.match(/^ban(\d)$/)){R('#a3261b',0,0,w,h);const t=['厚德 笃学 求真 尚行','欢迎新同学  WELCOME','安全用电 人人有责','阳光体育 健康校园'][+m[1]];g.strokeStyle='#caa24c';g.lineWidth=2;g.strokeRect(4,4,w-8,h-8);T(t,w/2,h*.53,h*.56,'#f4d98a',{w:w*.92});return 0}
-  if(k=='smugate'){R('#19365c',0,0,w,h);g.strokeStyle='#d6ae52';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.lineWidth=2;g.strokeRect(13,13,w-26,h-26);crest(w*.11,h*.5,h*.34,'#e5c165','#8c2218');T('南方医科大学',w*.54,h*.43,h*.52,'#f2d27a',{k:1,w:w*.68});T('SOUTHERN MEDICAL UNIVERSITY · SHUNDE CAMPUS',w*.54,h*.8,h*.17,'#e7e1cc',{w:w*.72});return .62}
-  if(k=='motto_wall'){R('#78221a',0,0,w,h);g.strokeStyle='#d9b256';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.lineWidth=2;g.strokeRect(18,18,w-36,h-36);crest(w*.1,h*.5,h*.28,'#e5c165','#19365c');T('博学笃行  尚德济世',w*.55,h*.45,h*.38,'#f3d57d',{k:1,w:w*.72});T('ERUDITION · DILIGENCE · INTEGRITY · BENEVOLENCE',w*.55,h*.77,h*.13,'#ebdcb3',{w:w*.74});return .38}
+  if(m=k.match(/^ban(\d)$/)){R('#a3261b',0,0,w,h);const t=['博学笃行  尚德济世','南方医科大学欢迎您  WELCOME TO SMU','安全用电 人人有责','阳光体育 健康校园'][+m[1]];g.strokeStyle='#caa24c';g.lineWidth=2;g.strokeRect(4,4,w-8,h-8);T(t,w/2,h*.53,h*.56,'#f4d98a',{w:w*.92});return 0}
+  if(k=='smugate'){R('#781c16',0,0,w,h);g.strokeStyle='#e0bc62';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.lineWidth=2;g.strokeRect(14,14,w-28,h-28);crest(w*.10,h*.5,h*.33,'#f0ce74','#19365c');T('南方医科大学',w*.54,h*.44,h*.62,'#f7d97e',{k:1,w:w*.72});T('SOUTHERN MEDICAL UNIVERSITY',w*.54,h*.83,h*.18,'#f2e8cc',{w:w*.72});return .72}
+  if(k=='motto_wall'){R('#78221a',0,0,w,h);g.strokeStyle='#d9b256';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.lineWidth=2;g.strokeRect(18,18,w-36,h-36);crest(w*.1,h*.5,h*.28,'#e5c165','#19365c');T('南方医科大学',w*.55,h*.40,h*.46,'#f7d97e',{k:1,w:w*.72});T('博学笃行  尚德济世  ·  SOUTHERN MEDICAL UNIVERSITY',w*.55,h*.77,h*.14,'#ebdcb3',{w:w*.78});return .48}
   if(k=='campus_mural'){R('#dfd8c4',0,0,w,h);g.strokeStyle='#9b7d46';g.lineWidth=5;g.strokeRect(7,7,w-14,h-14);for(let j=0;j<4;j++){g.fillStyle=['#b9c2bd','#93a19e','#6f7f7d','#4b5a59'][j];g.globalAlpha=.55;g.beginPath();g.moveTo(10,h-10);for(let x=10;x<=w-10;x+=10)g.lineTo(x,h*(.46+j*.12)-h*.18*Math.abs(Math.sin(x*.012*(1+j*.3)+j*1.7)));g.lineTo(w-10,h-10);g.fill()}g.globalAlpha=1;T('南方医科大学 · 顺德校区',w*.5,h*.32,h*.26,'#6e231a',{k:1,w:w*.78});T('山水园林学府  ·  岭南水乡画卷',w*.5,h*.6,h*.14,'#2d3534',{w:w*.7});return .18}
-  if(k=='motto_stone'){R('#b5a992',0,0,w,h);g.strokeStyle='#7a6d56';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);T('博学笃行',w/2,h*.34,h*.34,'#8f1f16',{k:1,w:w*.86});T('尚德济世',w/2,h*.72,h*.34,'#8f1f16',{k:1,w:w*.86});return .1}
+  if(k=='motto_stone'){R('#b5a992',0,0,w,h);g.strokeStyle='#7a6d56';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);T('南方医科大学',w/2,h*.40,h*.42,'#8f1f16',{k:1,w:w*.88});T('顺德校区 · SHUNDE CAMPUS',w/2,h*.78,h*.16,'#4a3220',{w:w*.84});return .15}
   if(k=='flag_crest'){R('#e6e2d5',0,0,w,h);g.strokeStyle='#b89a50';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8);crest(w*.18,h*.5,h*.35,'#e5c165','#19365c');T('南方医科大学',w*.6,h*.38,h*.36,'#19365c',{w:w*.64});T('SHUNDE CAMPUS',w*.6,h*.74,h*.22,'#6e231a',{w:w*.62});return .2}
   if(k.startsWith('plaque_')){const M={plaque_admin:['行政楼','ADMINISTRATION','#6f1f18','#f2cf72'],plaque_zijing:['紫荆坛','ZIJING ALTAR','#6f1f18','#f2cf72'],plaque_lib:['图书馆','LIBRARY','#5d1d16','#f2cf72'],plaque_tower:['凌云塔','LINGYUN PAGODA','#4f1a15','#f2cf72'],plaque_teach:['春华堂','CHUNHUA HALL','#20392f','#e9d59c'],plaque_lab:['秋实堂','QIUSHI HALL','#20392f','#e9d59c'],plaque_cant:['陶然轩','TAORAN CANTEEN','#7d281a','#f3ddb0'],plaque_clinic:['门诊部  ✚','CAMPUS CLINIC','#f0eee4','#1d5a8a']}[k]||['顺德校区','SHUNDE','#5d1d16','#f2cf72'];
    R(M[2],0,0,w,h);g.strokeStyle=k=='plaque_clinic'?'#b4281a':'#caa24c';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);T(M[0],w/2,h*.44,h*.48,k=='plaque_clinic'?'#b4281a':M[3],{k:k!='plaque_clinic',w:w*.86});T(M[1],w/2,h*.81,h*.19,M[3],{w:w*.84});return .55}
