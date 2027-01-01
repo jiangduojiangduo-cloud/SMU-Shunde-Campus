@@ -1334,6 +1334,33 @@ const HAND={
      I.push(k,m,m+1,k,m+1,k+1);
     }
    };
+   /* smooth loft through an array of cross-section rings (each ring = S 3D points in consistent CCW order around limb axis) */
+   const loft=(rings,col,capA=false,capB=false)=>{
+    const M=rings.length,S=rings[0].length,base=P.length/3,stride=S+1;
+    const cen=rings.map(r=>{const c=[0,0,0];for(const p of r){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]}return[c[0]/S,c[1]/S,c[2]/S]});
+    for(let j=0;j<M;j++){
+     const r=rings[j],rp=rings[Math.max(0,j-1)],rn=rings[Math.min(M-1,j+1)],c=cen[j];
+     for(let i=0;i<=S;i++){
+      const k=i%S,p=r[k],pL=r[(k-1+S)%S],pR=r[(k+1)%S];
+      const tU=[pR[0]-pL[0],pR[1]-pL[1],pR[2]-pL[2]],tV=[rn[k][0]-rp[k][0],rn[k][1]-rp[k][1],rn[k][2]-rp[k][2]];
+      let nn=cross(tU,tV);
+      if(nn[0]*(p[0]-c[0])+nn[1]*(p[1]-c[1])+nn[2]*(p[2]-c[2])<0)nn=[-nn[0],-nn[1],-nn[2]];
+      addV(p,norm(nn),col,0);
+     }
+    }
+    for(let j=0;j<M-1;j++)for(let i=0;i<S;i++){const a=base+j*stride+i,b=a+stride;I.push(a,b,b+1,a,b+1,a+1)}
+    if(capA){
+     const d=norm([cen[0][0]-cen[1][0],cen[0][1]-cen[1][1],cen[0][2]-cen[1][2]]),c0=addV(cen[0],d,col,0),r0=P.length/3;
+     for(let i=0;i<=S;i++)addV(rings[0][i%S],d,col,0);
+     for(let i=0;i<S;i++)I.push(c0,r0+i,r0+i+1);
+    }
+    if(capB){
+     const d=norm([cen[M-1][0]-cen[M-2][0],cen[M-1][1]-cen[M-2][1],cen[M-1][2]-cen[M-2][2]]),c0=addV(cen[M-1],d,col,0),r0=P.length/3;
+     for(let i=0;i<=S;i++)addV(rings[M-1][i%S],d,col,0);
+     for(let i=0;i<S;i++)I.push(c0,r0+i+1,r0+i);
+    }
+   };
+   const oval=(c,u,v,ru,rv,seg=12)=>Array.from({length:seg},(_,i)=>{const a=i/seg*TAU,ca=Math.cos(a),sa=Math.sin(a);return[c[0]+u[0]*ca*ru+v[0]*sa*rv,c[1]+u[1]*ca*ru+v[1]*sa*rv,c[2]+u[2]*ca*ru+v[2]*sa*rv]});
    /* articulated multi-segment human finger with smooth phalanges, knuckle spheres, rounded fingertip & subtle fingernail */
    const finger=(pts,rads,nailDir=null,seg=10)=>{
     for(let i=0;i<pts.length-1;i++){
@@ -1351,42 +1378,71 @@ const HAND={
    };
    /* smooth anatomical right forearm, slim wrist, sculpted palm + thenar pad, 4 articulated 3-phalanx fingers & opposable thumb */
    const hand=(gripR=.028,mode='upright')=>{
-    /* forearm sleeve + blue cuff + slim wrist */
+    if(mode=='torch'){
+     /* classic FPS survival-horror flashlight grip (Phasmophobia / RE7 / L4D style):
+        barrel lies along (0, y, 0); forearm enters diagonally from lower-right, sculpted lofted wrist & palm hug the right-lower grip,
+        4 fingers curl underneath & visibly up the LEFT side of the barrel, thumb rides smoothly along the top onto the power switch */
+     const R=gripR;
+     /* 1. White-coat forearm sleeve + blue cuff (clearly visible in lower-right corner, angled naturally into slim wrist) */
+     const sDir=norm([-.36,.84,.40]),[su,sv]=basis(sDir);
+     loft([
+      oval([.105,-.225,-.102],su,sv,.046,.040,14),
+      oval([.076,-.150,-.068],su,sv,.041,.035,14),
+      oval([.054,-.094,-.043],su,sv,.036,.030,14)
+     ],sleeve,false,true);
+     loft([
+      oval([.057,-.102,-.047],su,sv,.038,.032,14),
+      oval([.046,-.072,-.033],su,sv,.034,.028,14)
+     ],cuff,true,true);
+     /* 2. Continuous sculpted skin loft: slim oval wrist -> palm heel -> dorsal hand-back hugging right side of barrel -> knuckle ridge */
+     const hU=norm([.24,.12,.96]),hV=norm(cross(sDir,hU));
+     loft([
+      oval([.046,-.074,-.034],hU,hV,.020,.026,14),  /* slim anatomical wrist emerging from cuff */
+      oval([.038,-.050,-.022],hU,hV,.022,.028,14),  /* wrist-to-palm transition */
+      oval([.032,-.024,-.010],hU,hV,.025,.030,14),  /* full palm heel */
+      oval([.027,.002,-.003],hU,hV,.023,.026,14),   /* mid-palm hugging right side of grip */
+      oval([.025,.026,.000],hU,hV,.020,.021,14),    /* metacarpal knuckle arch */
+      oval([.022,.043,.002],hU,hV,.013,.013,14)     /* index-side knuckle taper */
+     ],skin,false,true);
+     /* 3. Smooth thenar eminence (meaty thumb muscle) blending from inside the palm up to the top-right shoulder of the barrel */
+     const tDir=norm([-.32,.84,.44]),[tu,tv]=basis(tDir);
+     loft([
+      oval([.024,-.038,-.014],tu,tv,.018,.016,12),
+      oval([.016,-.016,.004],tu,tv,.0165,.0145,12),
+      oval([.010,.002,.018],tu,tv,.0135,.0125,12),
+      oval([.005,.016,.026],tu,tv,.0112,.0105,12)
+     ],skin,false,false);
+     sphere([.005,.016,.026],.0114,.0114,.0114,10,6,skin);
+     /* 4. Four fuller anatomical 3-phalanx fingers (index -> pinky) pressed FLUSH against the barrel and hugging the LEFT (-X) side */
+     const F=[
+      {y:.041,r:[.0090,.0084,.0075,.0064],a0:-.05,a1:1.12,dy:.002}, /* index */
+      {y:.023,r:[.0092,.0086,.0077,.0066],a0:-.03,a1:1.14,dy:.0015},/* middle */
+      {y:.005,r:[.0086,.0080,.0071,.0061],a0:.00,a1:1.08,dy:.001},  /* ring */
+      {y:-.011,r:[.0076,.0070,.0062,.0053],a0:.04,a1:.98,dy:0}      /* pinky */
+     ];
+     for(const f of F){
+      const o=R+f.r[0]*.54;
+      /* angle in XZ plane around barrel (0, y, 0): 0 = right (+X), pi/2 = bottom (-Z), pi = left (-X), >pi = upper-left */
+      const pt=(t,dr=0)=>{const a=(f.a0+(f.a1-f.a0)*t)*Math.PI;return[Math.cos(a)*(o+dr),f.y+t*f.dy,-Math.sin(a)*(o+dr)]};
+      const p0=pt(0,.002),p1=pt(.34,0),p2=pt(.70,-.001),p3=pt(1,-.0015);
+      const aEnd=f.a1*Math.PI;
+      sphere(p0,f.r[0]*1.10,f.r[0]*1.04,f.r[0]*1.04,8,6,skinK);
+      finger([p0,p1,p2,p3],f.r,[Math.cos(aEnd),0,-Math.sin(aEnd)],10);
+     }
+     /* 5. Opposable right thumb riding naturally along the top of the barrel, poised right behind the glowing power switch */
+     finger([
+      [.005,.016,.026],
+      [.001,.034,.031],
+      [-.001,.049,.0305],
+      [-.001,.058,.0275]
+     ],[.0115,.0098,.0088,.0076],[0,-.15,.98],10);
+     return;
+    }
+    /* forearm sleeve + blue cuff + slim wrist (upright items) */
     cyl([.060,-.255,-.150],[.032,-.082,-.068],.046,.035,14,sleeve,0,false,true);
     cyl([.033,-.088,-.071],[.025,-.048,-.053],.038,.033,14,cuff,0,true,true);
     cyl([.025,-.052,-.055],[.020,-.022,-.042],.0255,.0245,12,skinS,0,false,true);
-    if(mode=='torch'){
-     /* palm cupping the right & underside of the horizontal flashlight barrel */
-     const R=gripR;
-     sphere([.022,-.008,-.020],.024,.034,.024,12,8,skin);
-     sphere([.014,.018,-.024],.022,.028,.020,10,7,skinS);
-     /* thenar (meaty thumb base) bridging wrist/palm smoothly to left-top side */
-     cyl([.014,-.030,-.024],[-.014,-.014,-.002],.019,.0145,10,skin);
-     sphere([-.014,-.014,-.002],.0145,.016,.014,10,7,skin);
-     /* 4 anatomical fingers (index -> pinky) wrapping smoothly under & around the horizontal barrel */
-     const F=[
-      {y:.046,r:[.0080,.0074,.0066,.0056],a0:-.12,a1:1.05}, /* index */
-      {y:.029,r:[.0082,.0076,.0068,.0058],a0:-.10,a1:1.08}, /* middle */
-      {y:.012,r:[.0076,.0070,.0062,.0053],a0:-.08,a1:1.02}, /* ring */
-      {y:-.004,r:[.0067,.0061,.0054,.0046],a0:-.06,a1:.92}  /* pinky */
-     ];
-     for(const f of F){
-      const o=R+f.r[0]*.78,zc=.012+f.y*.08;
-      /* angle around barrel in XZ plane: 0 = right (+X), pi/2 = bottom (-Z), pi = left (-X) */
-      const pt=(ang,dr=0)=>[Math.cos(ang)*(o+dr),f.y,zc-Math.sin(ang)*(o+dr)];
-      const p0=pt(f.a0*Math.PI,.002),p1=pt((f.a0+.34)*Math.PI,0),p2=pt((f.a0+.72)*Math.PI,-.001),p3=pt(f.a1*Math.PI,-.002);
-      sphere(p0,f.r[0]*1.12,f.r[0]*1.05,f.r[0]*1.05,8,6,skinK);
-      finger([p0,p1,p2,p3],f.r,[Math.cos(f.a1*Math.PI),0,-Math.sin(f.a1*Math.PI)],10);
-     }
-     /* opposable right thumb resting naturally along upper-left barrel toward the power button */
-     finger([
-      [-.014,-.014,-.002],
-      [-.024,.012,.020],
-      [-.019,.036,.034],
-      [-.008,.055,.039]
-     ],[.0125,.0102,.0088,.0074],[-.4,-.1,.9],10);
-    }else{
-     /* palm wrapping flush around the right-near (+X, -Y) curve of the upright cylinder */
+    /* palm wrapping flush around the right-near (+X, -Y) curve of the upright cylinder */
      const R=gripR;
      sphere([R*.84,-R*.58,-.032],.023,.024,.032,12,8,skin);
      sphere([R*.96,-R*.16,-.018],.018,.024,.034,12,8,skin);
@@ -1422,35 +1478,47 @@ const HAND={
       tpt(-Math.PI*.70,-.004,0),
       tpt(tEnd,.007,-.001)
      ],[.0120,.0096,.0083,.0070],[Math.cos(tEnd),Math.sin(tEnd),.25],10);
-    }
    };
-   fn({cyl,lathe,sphere,arc,hand});
+   fn({cyl,lathe,sphere,arc,loft,oval,hand});
    const v=gl.createVertexArray();gl.bindVertexArray(v);
    const at=(l,n,d)=>{buf(gl.ARRAY_BUFFER,new Float32Array(d));gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)};
    at(0,3,P);at(1,4,N);at(2,4,C);buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I));gl.bindVertexArray(null);
    return{v,n:I.length};
   };
-  /* 0 & 1: Smooth cylindrical Tactical Flashlight (OFF / ON) */
-  const torchMesh=lit=>makeMesh(({cyl,lathe,sphere,hand})=>{
-   hand(.024,'torch');
-   const body=[.16,.18,.21],grip=[.26,.28,.31],ring=[.78,.62,.24],bezel=[.13,.15,.18],lens=lit?[1,.97,.82]:[.42,.48,.52];
-   lathe([0,0,.012],[0,1,.08],[
-    [-.075,.020,-.068,.024,bezel,0,true,false],
-    [-.068,.024,-.045,.024,body,0],
-    [-.045,.0255,.038,.0255,grip,0],
-    [.038,.024,.062,.024,body,0],
-    [.062,.026,.078,.026,ring,0],
-    [.078,.025,.105,.027,body,0],
-    [.105,.027,.152,.042,body,0],
-    [.152,.042,.175,.043,bezel,0,false,false],
-    [.175,.043,.179,.038,bezel,0,false,false],
-    [.179,.038,.168,.033,lit?[.96,.90,.66]:[.28,.32,.35],lit?1:0,false,false]
-   ],16);
-   /* recessed curved lens dome */
-   sphere([0,.166,.025],.033,.010,.033,14,7,lens,lit?1:0);
-   /* rounded top power switch button + LED indicator */
-   sphere([0,.070,.041],.0085,.011,.0055,10,6,[.14,.15,.17]);
-   sphere([0,.070,.045],.0045,.0055,.0035,8,5,lit?[.28,1,.46]:[.82,.22,.16],lit?1:0);
+  /* 0 & 1: Detailed Tactical Aluminum Flashlight aligned on local +Y axis (OFF / ON) */
+  const torchMesh=lit=>makeMesh(({lathe,sphere,arc,hand})=>{
+   hand(.022,'torch');
+   const body=[.16,.18,.21],bodyL=[.24,.27,.30],grip=[.11,.12,.14],gripH=[.20,.22,.25],ring=[.82,.65,.24],bezel=[.13,.15,.18],lens=lit?[1,.97,.82]:[.40,.46,.50];
+   lathe([0,0,0],[0,1,0],[
+    [-.062,.019,-.056,.0225,bezel,0,true,false],
+    [-.056,.0225,-.044,.0225,bodyL,0],
+    [-.044,.0215,-.038,.0215,grip,0],
+    /* knurled rubber grip zone with subtle tactile rings */
+    [-.038,.0225,-.022,.0225,grip,0],
+    [-.022,.0232,-.017,.0232,gripH,0],
+    [-.017,.0225,.006,.0225,grip,0],
+    [.006,.0232,.011,.0232,gripH,0],
+    [.011,.0225,.034,.0225,grip,0],
+    [.034,.0232,.039,.0232,gripH,0],
+    [.039,.0225,.050,.0225,grip,0],
+    /* switch collar & gold accent ring */
+    [.050,.0235,.082,.0235,body,0],
+    [.082,.0252,.092,.0252,ring,0],
+    /* stepped cooling fins & smooth flared reflector head */
+    [.092,.0238,.102,.0250,bodyL,0],
+    [.102,.0250,.110,.029,body,0],
+    [.110,.029,.150,.041,body,0],
+    [.150,.041,.170,.042,bezel,0,false,false],
+    [.170,.042,.174,.037,bezel,0,false,false],
+    [.174,.037,.160,.032,lit?[.96,.90,.66]:[.26,.30,.34],lit?1:0,false,false]
+   ],18);
+   /* recessed parabolic lens dome */
+   sphere([0,.158,0],.032,.010,.032,14,7,lens,lit?1:0);
+   /* rear lanyard loop on tailcap */
+   arc([0,-.064,0],[1,0,0],[0,1,0],.0085,.0022,Math.PI,TAU,10,6,[.48,.50,.54]);
+   /* raised rubber power switch housing + glowing LED clearly visible right in front of thumb tip */
+   sphere([0,.069,.0255],.009,.012,.0055,10,6,[.12,.13,.15]);
+   sphere([0,.071,.0295],.0052,.0062,.0038,10,6,lit?[.24,1,.46]:[.86,.22,.16],lit?1:0);
   });
   /* 2: Smooth cylindrical Decoy Flare with tapered brass collar & flame tip */
   const flareMesh=makeMesh(({lathe,sphere,hand})=>{
@@ -1591,8 +1659,8 @@ const HAND={
   const idx=s==1?(tOn?1:0):s;
   /* local viewmodel offset in camera space: x right, y forward, z up */
   const bob=me.bob,sp=Math.min(1,me.sp/5),t=performance.now()/1000;
-  let lx=.26+Math.cos(bob)*.018*sp,ly=.50-Math.abs(Math.sin(bob))*.012*sp,lz=-.24+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
-  let rx=s==1?.06:.04,ry=s==1?-.05:-.08,rz=s==1?.22:.16;
+  let lx=(s==1?.22:.26)+Math.cos(bob)*.018*sp,ly=(s==1?.46:.50)-Math.abs(Math.sin(bob))*.012*sp,lz=(s==1?-.18:-.24)+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
+  let rx=s==1?.10:.04,ry=s==1?-.18:-.08,rz=s==1?.30:.16;
   /* crouch tilt */
   if(me.crouch){lx-=.03;lz-=.02;ry-=.12}
   /* equip dip (MC swap motion) */
@@ -1601,7 +1669,7 @@ const HAND={
   if(this.anim&&this.adur>0){
    const u=clamp(this.at/this.adur,0,1);
    if(this.anim=='torch'){
-    const k=Math.sin(u*Math.PI);ly+=k*.05;lz-=k*.02;rx-=k*.20;
+    const k=Math.sin(u*Math.PI);ly+=k*.025;lz-=k*.018;rx-=k*.11;ry+=k*.10;
    }else if(this.anim=='throw'){
     if(u<.32){const k=u/.32;ly-=k*.14;lz+=k*.09;rx+=k*.58}
     else{const k=(u-.32)/.68;ly-=(1-k)*.14-Math.sin(k*Math.PI)*.25;lz+=(1-k)*.09-Math.sin(k*Math.PI)*.15;rx+=(1-k)*.58-Math.sin(k*Math.PI)*1.2}
