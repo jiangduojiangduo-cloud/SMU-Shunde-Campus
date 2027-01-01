@@ -1,12 +1,13 @@
-/* ================= first-person 3D held items (anatomical FPS hand rig + smooth low-poly viewmodels), MC-style 5-slot hotbar & use animations ================= */
+/* ================= first-person 3D held items (organic anatomical FPS hand rig + smooth low-poly viewmodels), MC-style 5-slot hotbar & use animations ================= */
 const HAND={
  slot:1,visSlot:1,sw:0,swDir:0,anim:'',at:0,adur:0,nameT:0,
  vao:[],cnt:[],M:new Float32Array(16*16),
  initGL(){
   this.vao=[];this.cnt=[];
   for(let i=0;i<16;i++){this.M[i*16]=this.M[i*16+5]=this.M[i*16+10]=this.M[i*16+15]=1}
-  /* natural anatomical skin palette (subsurface warmth on knuckles/tips, warm shadow in wrist/creases, translucent nail plate) */
-  const skin=[.86,.71,.59],skinK=[.83,.63,.52],skinT=[.85,.66,.55],skinS=[.75,.59,.48],nail=[.93,.83,.78],sleeve=[.85,.87,.84],cuff=[.22,.46,.76];
+  /* warm organic skin palette with anatomical subsurface warmth & crease shadow */
+  const skin=[.87,.72,.60],skinK=[.84,.63,.52],skinT=[.86,.67,.56],skinS=[.73,.56,.45],nail=[.94,.84,.79],sleeve=[.85,.87,.84],cuff=[.22,.46,.76];
+  const shade=(c,k)=>[clamp(c[0]*k,0,1),clamp(c[1]*k,0,1),clamp(c[2]*k,0,1)];
   const makeMesh=fn=>{
    const P=[],N=[],C=[],I=[];
    const addV=(p,n,col,e=0)=>{const k=P.length/3;P.push(p[0],p[1],p[2]);N.push(n[0],n[1],n[2],0);C.push(col[0],col[1],col[2],e);return k};
@@ -37,7 +38,7 @@ const HAND={
      for(let i=0;i<seg;i++)I.push(c,r0+i,r0+i+1);
     }
    };
-   /* smooth lathe along axis (origin + dir * t) from profile segments */
+   /* smooth lathe along axis (origin + dir * t) */
    const lathe=(o,dir,parts,seg=16)=>{
     const[u,v,w]=basis(dir);
     for(const[t0,r0,t1,r1,col,e=0,cA=false,cB=false]of parts){
@@ -62,7 +63,7 @@ const HAND={
      I.push(a,b,b+1,a,b+1,a+1);
     }
    };
-   /* smooth curved tube arc / ring (for handles & pull rings) */
+   /* smooth curved tube arc / ring */
    const arc=(c,u,v,R,r,a0,a1,segU,segV,col,e=0)=>{
     const w=norm(cross(u,v)),base=P.length/3,stride=segV+1;
     for(let i=0;i<=segU;i++){
@@ -80,18 +81,19 @@ const HAND={
      I.push(k,m,m+1,k,m+1,k+1);
     }
    };
-   /* smooth loft through cross-section rings with optional per-ring vertex color array for anatomical shading */
-   const loft=(rings,cols,capA=false,capB=false)=>{
+   /* smooth loft with per-ring OR per-vertex (j, i) anatomical AO/shading callback */
+   const loft=(rings,cols,capA=false,capB=false,aoFn=null)=>{
     const M=rings.length,S=rings[0].length,base=P.length/3,stride=S+1;
     const colAt=j=>Array.isArray(cols[0])?cols[Math.min(j,cols.length-1)]:cols;
     const cen=rings.map(r=>{const c=[0,0,0];for(const p of r){c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]}return[c[0]/S,c[1]/S,c[2]/S]});
     for(let j=0;j<M;j++){
-     const r=rings[j],rp=rings[Math.max(0,j-1)],rn=rings[Math.min(M-1,j+1)],c=cen[j],col=colAt(j);
+     const r=rings[j],rp=rings[Math.max(0,j-1)],rn=rings[Math.min(M-1,j+1)],c=cen[j],bcol=colAt(j);
      for(let i=0;i<=S;i++){
       const k=i%S,p=r[k],pL=r[(k-1+S)%S],pR=r[(k+1)%S];
       const tU=[pR[0]-pL[0],pR[1]-pL[1],pR[2]-pL[2]],tV=[rn[k][0]-rp[k][0],rn[k][1]-rp[k][1],rn[k][2]-rp[k][2]];
       let nn=cross(tU,tV);
       if(nn[0]*(p[0]-c[0])+nn[1]*(p[1]-c[1])+nn[2]*(p[2]-c[2])<0)nn=[-nn[0],-nn[1],-nn[2]];
+      const col=aoFn?shade(bcol,aoFn(j,k,S)):bcol;
       addV(p,norm(nn),col,0);
      }
     }
@@ -108,65 +110,69 @@ const HAND={
     }
    };
    const oval=(c,u,v,ru,rv,seg=12)=>Array.from({length:seg},(_,i)=>{const a=i/seg*TAU,ca=Math.cos(a),sa=Math.sin(a);return[c[0]+u[0]*ca*ru+v[0]*sa*rv,c[1]+u[1]*ca*ru+v[1]*sa*rv,c[2]+u[2]*ca*ru+v[2]*sa*rv]});
-   /* anatomical palm cross-section ring: flatter dorsal back (+v) with subtle tendon contour, gently cupped palmar underside (-v) */
-   const palmRing=(c,u,v,rw,rt,cup=0,seg=16)=>Array.from({length:seg},(_,i)=>{
+   /* organic cupped palm cross-section: gently arched dorsal back (+v) with soft fleshy sides and concave palmar cradle (-v) */
+   const palmRing=(c,u,v,rw,rt,cup=0,bulge=0,seg=16)=>Array.from({length:seg},(_,i)=>{
     const a=i/seg*TAU,ca=Math.cos(a),sa=Math.sin(a);
     const xu=ca*rw;
     let yv=sa*rt;
-    if(sa>0)yv*=0.94+0.06*(1-ca*ca); /* gentle dorsal arch */
-    else yv+=cup*(1-ca*ca)*rt;       /* longitudinal/transverse palmar cupping */
+    if(sa>0)yv*=0.95+0.10*(1-ca*ca)+bulge*Math.sin(ca*3.14)*.08; /* soft dorsal tendon contour */
+    else yv+=cup*(1-ca*ca)*rt;                                    /* cupped palmar hollow */
     return[c[0]+u[0]*xu+v[0]*yv,c[1]+u[1]*xu+v[1]*yv,c[2]+u[2]*xu+v[2]*yv];
    });
-   /* continuous 11-ring anatomical finger loft: 3-loop PIP & DIP knuckle clusters, oval dorsal-flattened cross-section, cushioned distal pad & flush curved fingernail */
+   /* continuous 12-ring fleshy anatomical finger loft: 3-loop PIP & DIP joints, plump pads, baked side-valley AO so touching fingers read clearly, & flush curved nail */
    const fingerLoft=(pts,rads,dorsList,seg=10)=>{
-    /* pts: [MCP, PIP, DIP, TIP], rads: [r0, r1, r2, r3], dorsList: outward dorsal vectors per joint */
-    const nodes=[],nR=[],nD=[],nCol=[],nFlat=[],nPad=[];
-    const pushNode=(p,r,d,col,flat=0,pad=0)=>{nodes.push(p);nR.push(r);nD.push(norm(d));nCol.push(col);nFlat.push(flat);nPad.push(pad)};
+    const nodes=[],nR=[],nD=[],nCol=[],nFlat=[],nPad=[],nCrease=[];
+    const pushNode=(p,r,d,col,flat=0,pad=0,cr=0)=>{nodes.push(p);nR.push(r);nD.push(norm(d));nCol.push(col);nFlat.push(flat);nPad.push(pad);nCrease.push(cr)};
     /* proximal phalanx */
-    pushNode(pts[0],rads[0]*1.04,dorsList[0],skinK,0,0);
-    pushNode(lerp3(pts[0],pts[1],.50),(rads[0]+rads[1])*.48,lerp3(dorsList[0],dorsList[1],.5),skin,0,.04);
-    /* 3-edge-loop PIP knuckle cluster */
-    pushNode(lerp3(pts[0],pts[1],.84),rads[1]*1.02,lerp3(dorsList[0],dorsList[1],.84),skin,0,0);
-    pushNode(pts[1],rads[1]*1.08,dorsList[1],skinK,-.06,-.04);
-    pushNode(lerp3(pts[1],pts[2],.18),rads[1]*1.00,lerp3(dorsList[1],dorsList[2],.18),skin,0,.03);
-    /* middle phalanx */
-    pushNode(lerp3(pts[1],pts[2],.55),(rads[1]+rads[2])*.48,lerp3(dorsList[1],dorsList[2],.55),skin,0,.05);
-    /* 3-edge-loop DIP knuckle cluster */
-    pushNode(lerp3(pts[1],pts[2],.85),rads[2]*1.01,lerp3(dorsList[1],dorsList[2],.85),skin,0,0);
-    pushNode(pts[2],rads[2]*1.06,dorsList[2],skinK,-.05,-.03);
-    pushNode(lerp3(pts[2],pts[3],.22),rads[2]*.98,lerp3(dorsList[2],dorsList[3],.22),skinT,.06,.08);
-    /* distal fingertip pad & blunt-rounded natural human tip */
-    pushNode(lerp3(pts[2],pts[3],.64),rads[3]*1.04,lerp3(dorsList[2],dorsList[3],.64),skinT,.12,.14);
-    pushNode(lerp3(pts[2],pts[3],.90),rads[3]*.84,dorsList[3],skinT,.08,.06);
-    pushNode(pts[3],rads[3]*.52,dorsList[3],skinT,.04,0);
+    pushNode(pts[0],rads[0]*1.06,dorsList[0],skinK,0,.04,.04);
+    pushNode(lerp3(pts[0],pts[1],.48),(rads[0]+rads[1])*.49,lerp3(dorsList[0],dorsList[1],.48),skin,0,.08,0);
+    /* 3-loop PIP knuckle cluster */
+    pushNode(lerp3(pts[0],pts[1],.82),rads[1]*1.02,lerp3(dorsList[0],dorsList[1],.82),skin,0,.02,.04);
+    pushNode(pts[1],rads[1]*1.10,dorsList[1],skinK,-.08,-.05,.08);
+    pushNode(lerp3(pts[1],pts[2],.18),rads[1]*1.01,lerp3(dorsList[1],dorsList[2],.18),skin,0,.06,.04);
+    /* middle phalanx (plump palmar cushion) */
+    pushNode(lerp3(pts[1],pts[2],.54),(rads[1]+rads[2])*.49,lerp3(dorsList[1],dorsList[2],.54),skin,0,.10,0);
+    /* 3-loop DIP knuckle cluster */
+    pushNode(lerp3(pts[1],pts[2],.84),rads[2]*1.02,lerp3(dorsList[1],dorsList[2],.84),skin,0,.02,.03);
+    pushNode(pts[2],rads[2]*1.07,dorsList[2],skinK,-.06,-.04,.06);
+    pushNode(lerp3(pts[2],pts[3],.22),rads[2]*.99,lerp3(dorsList[2],dorsList[3],.22),skinT,.06,.10,0);
+    /* fleshy fingertip pad & blunt rounded human tip */
+    pushNode(lerp3(pts[2],pts[3],.62),rads[3]*1.06,lerp3(dorsList[2],dorsList[3],.62),skinT,.12,.18,0);
+    pushNode(lerp3(pts[2],pts[3],.88),rads[3]*.86,dorsList[3],skinT,.08,.08,0);
+    pushNode(pts[3],rads[3]*.54,dorsList[3],skinT,.04,0,0);
     const rings=[];
     for(let j=0;j<nodes.length;j++){
      const p=nodes[j],pp=nodes[Math.max(0,j-1)],pn=nodes[Math.min(nodes.length-1,j+1)];
      const fwd=norm([pn[0]-pp[0],pn[1]-pp[1],pn[2]-pp[2]]);
      const side=norm(cross(nD[j],fwd)),dors=norm(cross(fwd,side));
-     const rw=nR[j]*1.05,rd=nR[j]*.90,fl=nFlat[j],pd=nPad[j];
+     const rw=nR[j]*1.07,rd=nR[j]*.92,fl=nFlat[j],pd=nPad[j];
      rings.push(Array.from({length:seg},(_,i)=>{
       const a=i/seg*TAU,ca=Math.cos(a),sa=Math.sin(a);
-      /* +sa = dorsal side, -sa = palmar pad side */
       let dy=sa*rd;
-      if(sa>0)dy*=(1-fl*sa);        /* dorsal flattening on nailbed (or slight knuckle crest when fl<0) */
-      else dy*=(1+pd*(-sa));        /* cushioned palmar pad */
+      if(sa>0)dy*=(1-fl*sa);
+      else dy*=(1+pd*(-sa));
       return[p[0]+side[0]*ca*rw+dors[0]*dy,p[1]+side[1]*ca*rw+dors[1]*dy,p[2]+side[2]*ca*rw+dors[2]*dy];
      }));
     }
-    loft(rings,nCol,true,true);
-    /* flush curved fingernail shield hugging the dorsal distal phalanx */
-    const pA=lerp3(pts[2],pts[3],.26),pB=lerp3(pts[2],pts[3],.90),nFwd=norm([pts[3][0]-pts[2][0],pts[3][1]-pts[2][1],pts[3][2]-pts[2][2]]);
+    /* baked anatomical AO: darker warm shadow on sides (inter-finger crevices) & palmar inner crease, bright warm highlight on dorsal ridge */
+    loft(rings,nCol,true,true,(j,i,S)=>{
+     const a=i/S*TAU,ca=Math.cos(a),sa=Math.sin(a);
+     const sideAO=1-.15*ca*ca;
+     const palmAO=sa<0?1+sa*(.12+nCrease[j]*1.4):1+.05*sa;
+     return sideAO*palmAO;
+    });
+    /* flush curved fingernail plate hugging the dorsal distal phalanx */
+    const pA=lerp3(pts[2],pts[3],.24),pB=lerp3(pts[2],pts[3],.88),nFwd=norm([pts[3][0]-pts[2][0],pts[3][1]-pts[2][1],pts[3][2]-pts[2][2]]);
     const nSide=norm(cross(dorsList[3],nFwd)),nDors=norm(cross(nFwd,nSide));
     const nU=4,nV=3,nb=P.length/3;
     for(let iv=0;iv<=nV;iv++){
-     const tv=iv/nV,pc=lerp3(pA,pB,tv),rr=(rads[2]*(1-tv)+rads[3]*tv)*(.93-.14*tv*tv);
+     const tv=iv/nV,pc=lerp3(pA,pB,tv),rr=(rads[2]*(1-tv)+rads[3]*tv)*(.95-.14*tv*tv);
      for(let iu=0;iu<=nU;iu++){
       const ang=(iu/nU-.5)*1.12,sa=Math.sin(ang),ca=Math.cos(ang);
-      const lift=rr*.84+.0006;
-      const vx=pc[0]+nSide[0]*sa*rr*.82+nDors[0]*ca*lift;
-      const vy=pc[1]+nSide[1]*sa*rr*.82+nDors[1]*ca*lift;
-      const vz=pc[2]+nSide[2]*sa*rr*.82+nDors[2]*ca*lift;
+      const lift=rr*.86+.0006;
+      const vx=pc[0]+nSide[0]*sa*rr*.84+nDors[0]*ca*lift;
+      const vy=pc[1]+nSide[1]*sa*rr*.84+nDors[1]*ca*lift;
+      const vz=pc[2]+nSide[2]*sa*rr*.84+nDors[2]*ca*lift;
       addV([vx,vy,vz],norm([nSide[0]*sa*.5+nDors[0]*ca,nSide[1]*sa*.5+nDors[1]*ca,nSide[2]*sa*.5+nDors[2]*ca]),nail,0);
      }
     }
@@ -175,136 +181,145 @@ const HAND={
      I.push(a,b,b+1,a,b+1,a+1);
     }
    };
-   /* continuous anatomical right hand rig: visible sleeve + blue cuff, cupped trapezoidal palm arch, thumb webbing (purlicue) & 3-loop lofted fingers */
+   /* organic anatomical right hand rig: steep forearm -> flexed slim wrist -> broad fleshy palm + knuckle domes -> arched thumb -> touching plump fingers */
    const hand=(gripR=.028,mode='upright')=>{
     if(mode=='torch'){
-     /* biomechanically verified FPS barrel grip (Phasmophobia / Resident Evil / Left 4 Dead style):
-        - 4 MCP knuckles slope along the RIGHT-LOWER side of the barrel (pinky low-rear -> index mid-front)
-        - 4 fingers curl smoothly underneath and stop cleanly on the LEFT-LOWER/MID side (140°-162°), NEVER climbing into the thumb
-        - Thumb rises cleanly from the radial/upper-right palm along the TOP spine (+Z) behind the power switch (>4.4 cm separation from index!) */
+     /* Natural, non-stick FPS flashlight hand:
+        - Forearm rises STEEPLY from bottom-right -> distinct ~35° wrist flexion into a BROAD, fleshy cupped hand (breaks the straight-stick look!)
+        - Arched, dynamically bent thumb rising from a plump thenar bulge and flexing downward onto the top switch
+        - 4 full-thickness adult fingers packed snugly shoulder-to-shoulder underneath & on the left-lower flank, cleanly separated from thumb */
      const R=gripR;
-     /* 1. White-coat sleeve + blue cuff entering cleanly from lower-right */
-     const sDir=norm([-.36,.84,.40]),[su,sv]=basis(sDir);
+     /* 1. Steep white lab-coat forearm + tailored blue cuff (angled strongly upward from lower-right edge) */
+     const sDir=norm([-.30,.52,.80]),[su,sv]=basis(sDir);
      loft([
-      oval([.108,-.218,-.108],su,sv,.048,.041,14),
-      oval([.078,-.144,-.074],su,sv,.041,.035,14),
-      oval([.054,-.088,-.049],su,sv,.035,.030,14)
-     ],sleeve,false,true);
+      oval([.108,-.158,-.196],su,sv,.050,.043,14),
+      oval([.082,-.112,-.134],su,sv,.044,.037,14),
+      oval([.060,-.076,-.088],su,sv,.038,.032,14)
+     ],sleeve,false,true,(j,i,S)=>1-.08*Math.cos(i/S*TAU));
      loft([
-      oval([.057,-.095,-.052],su,sv,.037,.032,14),
-      oval([.046,-.068,-.039],su,sv,.033,.027,14)
-     ],cuff,true,true);
-     /* 2. Continuous wrist -> flared cupped palm sitting cleanly on the RIGHT-LOWER (+X, -Z) side of the barrel */
-     const hU=norm([.12,.22,.97]),hV=norm(cross(sDir,hU)); /* hU = across palm width, hV = dorsal outward normal */
+      oval([.063,-.080,-.093],su,sv,.040,.034,14),
+      oval([.051,-.062,-.070],su,sv,.035,.029,14)
+     ],cuff,true,true,(j,i,S)=>1-.10*Math.cos(i/S*TAU));
+     /* 2. Distinct slim flexed wrist -> BROAD fleshy palm heel (hypothenar bulge) -> wide dorsal hand-back -> arched MCP knuckle ridge */
+     const hU=norm([.08,.24,.96]),hV=norm([.94,-.28,.18]); /* hU = across palm width, hV = dorsal outward normal (faces right & slightly up) */
      loft([
-      palmRing([.046,-.070,-.040],hU,hV,.020,.016,0,16),    /* slim oval wrist inside cuff */
-      palmRing([.039,-.046,-.030],hU,hV,.022,.017,.08,16),  /* distal wrist */
-      palmRing([.033,-.020,-.021],hU,hV,.027,.018,.22,16),  /* palm heel flaring out */
-      palmRing([.028,.006,-.016],hU,hV,.027,.017,.30,16),   /* cupped metacarpal palm hugging right-lower barrel */
-      palmRing([.026,.025,-.012],hU,hV,.022,.015,.22,16),   /* sloping MCP knuckle ridge (below thumb plane) */
-      palmRing([.024,.039,-.008],hU,hV,.013,.011,.10,16)    /* index-side MCP taper */
-     ],[skinS,skin,skin,skin,skinK,skinK],false,true);
-     /* subtle ulnar styloid bone landmark on lower-outer wrist */
-     sphere([.042,-.054,-.041],.008,.010,.0075,8,6,skinK);
-     /* 3. Sculpted thenar eminence (radial thumb muscle) rising smoothly from upper-wrist onto upper-right barrel shoulder */
-     const tDir=norm([-.34,.84,.42]),[tu,tv]=basis(tDir);
+      palmRing([.050,-.060,-.068],hU,hV,.022,.017,0,0,16),    /* slim flexed wrist inside blue cuff */
+      palmRing([.044,-.044,-.048],hU,hV,.025,.018,.08,0,16),  /* wrist flexion neck */
+      palmRing([.039,-.024,-.030],hU,hV,.036,.022,.22,1,16),  /* broad fleshy palm heel + hypothenar muscle flare */
+      palmRing([.034,.002,-.020],hU,hV,.041,.023,.30,1,16),   /* wide muscular back-of-hand wrapping right side of barrel */
+      palmRing([.031,.025,-.014],hU,hV,.036,.019,.24,1,16),   /* broad MCP knuckle ridge */
+      palmRing([.027,.041,-.008],hU,hV,.020,.014,.10,0,16)    /* index MCP taper */
+     ],[skinS,skinS,skin,skin,skinK,skinK],false,true,(j,i,S)=>{
+      const sa=Math.sin(i/S*TAU);
+      return sa<0?1+.16*sa:1+.05*sa; /* warm shadow in cupped palm, lit dorsal back */
+     });
+     /* fleshy hypothenar pad (soft outer palm heel below pinky) */
+     sphere([.038,-.028,-.042],.017,.020,.016,10,7,skin);
+     /* 3. Plump, sculpted thenar eminence (thumb muscle pad) bulging warmly from wrist/palm toward the upper-right */
+     const tDir=norm([-.36,.64,.68]),[tu,tv]=basis(tDir);
      loft([
-      oval([.030,-.042,-.014],tu,tv,.017,.0145,12),
-      oval([.022,-.019,.003],tu,tv,.0155,.0135,12),
-      oval([.015,.002,.017],tu,tv,.013,.0115,12),
-      oval([.011,.014,.023],tu,tv,.0112,.0102,12)
-     ],[skinS,skin,skin,skinK],false,false);
-     /* 4. Clean concave thumb-index web (purlicue) bridging thumb MCP down-right to index MCP along right side of barrel */
-     const wDir=norm([.42,.66,-.62]),[wu,wv]=basis(wDir);
+      oval([.038,-.044,-.034],tu,tv,.020,.017,12),
+      oval([.030,-.022,-.010],tu,tv,.019,.0165,12),
+      oval([.023,-.002,.012],tu,tv,.016,.014,12),
+      oval([.018,.012,.023],tu,tv,.013,.0118,12)
+     ],[skinS,skin,skin,skinK],false,false,(j,i,S)=>1-.10*Math.sin(i/S*TAU));
+     /* 4. Natural fleshy thumb-index web (purlicue) curving gently down from thumb base to index knuckle */
+     const wDir=norm([.34,.68,-.65]),[wu,wv]=basis(wDir);
      loft([
-      oval([.013,.014,.020],wu,wv,.0075,.0055,10),
-      oval([.020,.026,.008],wu,wv,.0070,.0050,10),
-      oval([.024,.036,-.003],wu,wv,.0075,.0055,10)
+      oval([.019,.014,.021],wu,wv,.0095,.0065,10),
+      oval([.024,.027,.008],wu,wv,.0090,.0060,10),
+      oval([.027,.038,-.004],wu,wv,.0095,.0065,10)
      ],[skin,skinS,skin],false,false);
-     /* 5. Four continuous 3-loop fingers (index -> pinky) curving from RIGHT-LOWER knuckles under barrel to LEFT-LOWER/MID side
-        (angles stop at 0.78*pi .. 0.90*pi, leaving the entire upper-left barrel completely clear between index tip and thumb!) */
+     /* 5. Four FULL-THICKNESS adult fingers packed snugly flesh-to-flesh (zero rake-like gaps, cleanly separated below thumb!) */
      const F=[
-      {y:.040,r:[.0087,.0081,.0074,.0066],a0:.04,a1:.87,dy:.0015},  /* index: stops cleanly at 157° (left-lower, well below thumb) */
-      {y:.023,r:[.0090,.0084,.0076,.0068],a0:.08,a1:.91,dy:.0010},  /* middle: stops at 164° */
-      {y:.006,r:[.0083,.0077,.0070,.0062],a0:.13,a1:.86,dy:.0005},  /* ring: stops at 155° */
-      {y:-.010,r:[.0073,.0067,.0060,.0053],a0:.18,a1:.78,dy:0}      /* pinky: stops at 140° */
+      {y:.041,r:[.0102,.0095,.0087,.0078],a0:.05,a1:.86,dy:.0015},  /* index: stops at 155° (wide separation from top thumb) */
+      {y:.023,r:[.0106,.0099,.0090,.0081],a0:.09,a1:.90,dy:.0010},  /* middle: stops at 162° */
+      {y:.005,r:[.0099,.0092,.0084,.0075],a0:.14,a1:.85,dy:.0005},  /* ring: stops at 153° */
+      {y:-.012,r:[.0089,.0082,.0075,.0066],a0:.19,a1:.77,dy:0}      /* pinky: stops at 139° */
      ];
      for(const f of F){
-      const o=R+f.r[0]*.56;
+      const o=R+f.r[0]*.54;
       const pt=(t,dr=0)=>{const a=(f.a0+(f.a1-f.a0)*t)*Math.PI;return[Math.cos(a)*(o+dr),f.y+t*f.dy,-Math.sin(a)*(o+dr)]};
       const dr=t=>{const a=(f.a0+(f.a1-f.a0)*t)*Math.PI;return[Math.cos(a),0,-Math.sin(a)]};
+      /* raised anatomical MCP knuckle dome on dorsal hand edge */
+      const kn=pt(0,.003);sphere(kn,f.r[0]*1.08,f.r[0]*1.05,f.r[0]*1.05,8,6,skinK);
       fingerLoft([pt(0,.002),pt(.35,0),pt(.70,-.001),pt(1,-.001)],f.r,[dr(0),dr(.35),dr(.70),dr(1)],10);
      }
-     /* 6. Continuous 3-loop opposable thumb resting cleanly along the TOP (+Z) spine behind the glowing switch */
+     /* 6. Dynamically ARCHED, BENT opposable thumb: abducts out/up from thenar -> arches over IP joint -> presses down onto switch! */
      fingerLoft([
-      [.011,.013,.0225],
-      [.005,.031,.0292],
-      [.001,.046,.0292],
-      [-.001,.057,.0266]
-     ],[.0112,.0098,.0088,.0078],[[.28,0,.96],[.12,.04,.99],[0,.08,.99],[0,.20,.98]],10);
+      [.018,.012,.023],
+      [.010,.030,.035],   /* distinct upward IP knuckle arch (breaks straight-stick line!) */
+      [.002,.046,.0325],  /* flexes downward toward barrel top */
+      [-.001,.058,.0265]  /* cushioned thumb pad pressing right behind the green LED */
+     ],[.0128,.0112,.0100,.0088],[[.38,-.05,.92],[.18,.06,.98],[.04,.18,.98],[0,.34,.94]],10);
      return;
     }
     /* ================= upright grip hand (flare, drink can, flashbang, lantern) ================= */
     const R=gripR;
-    /* 1. White-coat sleeve + blue cuff entering cleanly from lower-right */
-    const sDir=norm([-.30,.78,.54]),[su,sv]=basis(sDir);
+    /* 1. Steep white-coat sleeve + blue cuff with natural wrist flexion */
+    const sDir=norm([-.26,.54,.80]),[su,sv]=basis(sDir);
     loft([
-     oval([.068,-.225,-.145],su,sv,.047,.041,14),
-     oval([.046,-.145,-.098],su,sv,.041,.035,14),
-     oval([.031,-.088,-.066],su,sv,.035,.029,14)
-    ],sleeve,false,true);
+     oval([.076,-.162,-.198],su,sv,.049,.042,14),
+     oval([.054,-.112,-.134],su,sv,.043,.036,14),
+     oval([.037,-.076,-.088],su,sv,.036,.030,14)
+    ],sleeve,false,true,(j,i,S)=>1-.08*Math.cos(i/S*TAU));
     loft([
-     oval([.033,-.095,-.070],su,sv,.037,.031,14),
-     oval([.026,-.066,-.052],su,sv,.033,.027,14)
-    ],cuff,true,true);
-    /* 2. Continuous sculpted wrist -> flared cupped palm hugging right-near (+X, -Y) side of upright cylinder */
-    const pU=[0,0,1],pV=norm([.82,-.57,0]); /* pU = vertical across palm width, pV = outward dorsal normal */
+     oval([.039,-.080,-.093],su,sv,.038,.032,14),
+     oval([.031,-.062,-.070],su,sv,.034,.028,14)
+    ],cuff,true,true,(j,i,S)=>1-.10*Math.cos(i/S*TAU));
+    /* 2. Flexed slim wrist -> broad fleshy cupped palm hugging right-near (+X, -Y) side of upright cylinder */
+    const pU=[0,0,1],pV=norm([.82,-.57,0]);
     loft([
-     palmRing([.026,-.068,-.053],pU,pV,.022,.017,0,16),
-     palmRing([.024,-.044,-.041],pU,pV,.025,.018,.08,16),
-     palmRing([R*.78,-R*.72,-.030],pU,pV,.032,.020,.24,16),
-     palmRing([R*.96,-R*.26,-.016],pU,pV,.035,.019,.30,16),
-     palmRing([R*.98,R*.08,-.010],pU,pV,.030,.016,.20,16)
-    ],[skinS,skin,skin,skin,skinK],false,true);
-    /* 3. Sculpted thenar muscle pad flowing seamlessly from palm heel across lower-front (-Y) to thumb base */
+     palmRing([.031,-.060,-.068],pU,pV,.022,.017,0,0,16),
+     palmRing([.028,-.044,-.048],pU,pV,.026,.019,.08,0,16),
+     palmRing([R*.84,-R*.72,-.030],pU,pV,.036,.022,.24,1,16),
+     palmRing([R*1.02,-R*.24,-.016],pU,pV,.040,.021,.30,1,16),
+     palmRing([R*1.02,R*.08,-.010],pU,pV,.033,.017,.20,1,16)
+    ],[skinS,skinS,skin,skin,skinK],false,true,(j,i,S)=>{
+     const sa=Math.sin(i/S*TAU);
+     return sa<0?1+.16*sa:1+.05*sa;
+    });
+    sphere([R*.72,-R*.82,-.044],.016,.017,.017,10,7,skin); /* fleshy palm heel */
+    /* 3. Plump thenar muscle pad sweeping smoothly across lower-front (-Y) to thumb base */
     const tDir=norm([-.74,-.24,.62]),[tu,tv]=basis(tDir);
     loft([
-     oval([R*.66,-R*.86,-.036],tu,tv,.019,.016,12),
-     oval([R*.38,-(R+.009),-.031],tu,tv,.017,.0145,12),
-     oval([R*.12,-(R+.009),-.025],tu,tv,.014,.012,12)
+     oval([R*.68,-R*.88,-.038],tu,tv,.020,.017,12),
+     oval([R*.40,-(R+.011),-.032],tu,tv,.0185,.0155,12),
+     oval([R*.14,-(R+.011),-.025],tu,tv,.015,.013,12)
     ],[skinS,skin,skin],false,false);
-    /* 4. Thumb-to-index web bridge (purlicue) hugging the front-right shoulder of the cylinder */
+    /* 4. Fleshy thumb-to-index web bridge */
     const wDir=norm([.65,.42,.63]),[wu,wv]=basis(wDir);
     loft([
-     oval([R*.16,-(R+.007),-.020],wu,wv,.009,.0065,10),
-     oval([R*.62,-R*.72,-.005],wu,wv,.009,.006,10),
-     oval([R*.94,-R*.16,.010],wu,wv,.009,.0065,10)
+     oval([R*.18,-(R+.008),-.019],wu,wv,.0095,.0065,10),
+     oval([R*.64,-R*.72,-.004],wu,wv,.0095,.0060,10),
+     oval([R*.96,-R*.16,.011],wu,wv,.0095,.0065,10)
     ],[skin,skinS,skin],false,false);
-    /* 5. Four continuous 3-loop anatomical fingers (index -> pinky) hugging cylinder right -> far (+Y) -> far-left (-X) */
+    /* 5. Four plump flesh-to-flesh fingers hugging cylinder right -> far (+Y) -> far-left (-X) */
     const wrap=clamp((.030-R)*7,-.10,.14);
     const F=[
-     {z:.015,r:[.0084,.0077,.0068,.0058],span:.95+wrap,tilt:.004}, /* index */
-     {z:-.002,r:[.0087,.0080,.0071,.0060],span:.99+wrap,tilt:.003}, /* middle */
-     {z:-.019,r:[.0081,.0074,.0065,.0055],span:.93+wrap,tilt:.002}, /* ring */
-     {z:-.035,r:[.0072,.0065,.0057,.0048],span:.85+wrap,tilt:.001}  /* pinky */
+     {z:.017,r:[.0098,.0091,.0082,.0073],span:.95+wrap,tilt:.004}, /* index */
+     {z:-.001,r:[.0102,.0095,.0086,.0076],span:.99+wrap,tilt:.003},/* middle */
+     {z:-.019,r:[.0095,.0088,.0079,.0070],span:.93+wrap,tilt:.002},/* ring */
+     {z:-.036,r:[.0085,.0078,.0070,.0061],span:.85+wrap,tilt:.001} /* pinky */
     ];
     for(const f of F){
-     const o=R+f.r[0]*.56;
+     const o=R+f.r[0]*.55;
      const pt=(t,dr=0)=>{const a=-.16+t*f.span*Math.PI;return[Math.cos(a)*(o+dr),Math.sin(a)*(o+dr),f.z+t*f.tilt]};
      const dr=t=>{const a=-.16+t*f.span*Math.PI;return[Math.cos(a),Math.sin(a),0]};
-     fingerLoft([pt(0,.002),pt(.35,0),pt(.70,-.001),pt(1,-.0015)],f.r,[dr(0),dr(.35),dr(.70),dr(1)],10);
+     const kn=pt(0,.003);sphere(kn,f.r[0]*1.06,f.r[0]*1.06,f.r[0]*1.04,8,6,skinK);
+     fingerLoft([pt(0,.002),pt(.35,0),pt(.70,-.001),pt(1,-.001)],f.r,[dr(0),dr(.35),dr(.70),dr(1)],10);
     }
-    /* 6. Continuous 3-loop opposable right thumb curving smoothly across lower-front (-Y) to near-left (-X) */
-    const rt=R+.0062;
+    /* 6. Arched opposable right thumb curving smoothly across lower-front (-Y) to near-left (-X) */
+    const rt=R+.0065;
     const tpt=(ang,z,dr=0)=>[Math.cos(ang)*(rt+dr),Math.sin(ang)*(rt+dr),z];
-    const tdr=ang=>[Math.cos(ang),Math.sin(ang),.22];
+    const tdr=ang=>[Math.cos(ang),Math.sin(ang),.24];
     const tEnd=-Math.PI*(.82+wrap*.35);
     fingerLoft([
-     [R*.12,-(R+.009),-.025],
-     tpt(-Math.PI*.56,-.014,.001),
-     tpt(-Math.PI*.70,-.003,0),
+     [R*.14,-(R+.011),-.025],
+     tpt(-Math.PI*.55,-.013,.003),  /* arched outward knuckle bend */
+     tpt(-Math.PI*.70,-.002,.001),
      tpt(tEnd,.008,-.001)
-    ],[.0118,.0098,.0085,.0073],[tdr(-Math.PI*.48),tdr(-Math.PI*.56),tdr(-Math.PI*.70),tdr(tEnd)],10);
+    ],[.0128,.0110,.0096,.0084],[tdr(-Math.PI*.48),tdr(-Math.PI*.55),tdr(-Math.PI*.70),tdr(tEnd)],10);
    };
    fn({cyl,lathe,sphere,arc,loft,oval,hand});
    const v=gl.createVertexArray();gl.bindVertexArray(v);
@@ -358,7 +373,7 @@ const HAND={
    sphere([0,.012,.166],.014,.014,.014,12,7,[1,.46,.14],1);
    sphere([0,.013,.176],.0085,.0085,.013,10,6,[1,.82,.32],1);
   });
-  /* 3: Smooth realistic Glucose Energy Drink Can (tapered aluminum shoulder, rolled rim, pull-tab) */
+  /* 3: Smooth realistic Glucose Energy Drink Can */
   const drinkMesh=makeMesh(({cyl,lathe,arc,hand})=>{
    hand(.031,'upright');
    const grn=[.14,.60,.38],grnL=[.20,.70,.46],gold=[.86,.68,.24],alu=[.80,.82,.84],aluD=[.62,.65,.68];
@@ -376,7 +391,7 @@ const HAND={
    arc([0,.003,.107],[1,0,0],[0,1,0],.007,.0018,0,TAU,12,6,[.90,.92,.94]);
    cyl([0,-.004,.107],[0,-.012,.108],.0028,.0022,8,[.74,.76,.78]);
   });
-  /* 4: Smooth cylindrical UV Flashbang (contoured tactical body, glowing violet rings, torus safety ring) */
+  /* 4: Smooth cylindrical UV Flashbang */
   const flashMesh=makeMesh(({cyl,lathe,sphere,arc,hand})=>{
    hand(.027,'upright');
    const gun=[.24,.26,.32],gunD=[.16,.18,.22],cap=[.48,.50,.56],uv=[.68,.46,1],uvB=[.84,.72,1];
@@ -397,7 +412,7 @@ const HAND={
    sphere([0,0,.140],.013,.013,.007,10,5,gunD);
    arc([-.024,.004,.130],[1,0,0],[0,0,1],.015,.0026,0,TAU,14,6,[.90,.74,.28]);
   });
-  /* 5: Smooth domed Portable Safe Lantern (bulged glowing glass globe, slender cage rods, curved bail handle) */
+  /* 5: Smooth domed Portable Safe Lantern */
   const lanternMesh=makeMesh(({cyl,lathe,sphere,arc,hand})=>{
    hand(.040,'upright');
    const iron=[.18,.20,.23],ironL=[.28,.31,.34],glass=[1,.80,.36],core=[1,.96,.76],wire=[.66,.68,.72];
@@ -471,8 +486,8 @@ const HAND={
   const idx=s==1?(tOn?1:0):s;
   /* local viewmodel offset in camera space: x right, y forward, z up */
   const bob=me.bob,sp=Math.min(1,me.sp/5),t=performance.now()/1000;
-  let lx=(s==1?.235:.245)+Math.cos(bob)*.018*sp,ly=(s==1?.475:.49)-Math.abs(Math.sin(bob))*.012*sp,lz=(s==1?-.185:-.21)+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
-  let rx=s==1?.09:.04,ry=s==1?-.14:-.08,rz=s==1?.28:.16;
+  let lx=(s==1?.225:.24)+Math.cos(bob)*.018*sp,ly=(s==1?.475:.49)-Math.abs(Math.sin(bob))*.012*sp,lz=(s==1?-.17:-.20)+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
+  let rx=s==1?.08:.04,ry=s==1?-.16:-.08,rz=s==1?.27:.16;
   /* crouch tilt */
   if(me.crouch){lx-=.03;lz-=.02;ry-=.12}
   /* equip dip (MC swap motion) */
