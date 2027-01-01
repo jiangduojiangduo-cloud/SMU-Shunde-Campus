@@ -228,6 +228,15 @@ const MP={
   }else if(d.t=='fl'){
    spawnFlare(d.x,d.y,d.z,d.vx||0,d.vy||0,d.vz||0,d.lv||'',true);
    this.addChat('sys',tr(`${p.n} 投掷了声光诱饵！`,`${p.n} tossed a decoy flare!`));
+  }else if(d.t=='ln'){
+   spawnLantern(d.x,d.y,d.z||0,d.lv||'',true);
+   this.addChat('sys',tr(`${p.n} 部署了便携应急灯（临时安全区）！`,`${p.n} deployed a safe lantern!`));
+  }else if(d.t=='fb'){
+   const myLv=LV?LV.key:'';
+   if(d.lv==myLv&&Math.hypot((d.x||0)-me.x,(d.y||0)-me.y)<28){triggerFlashFX();if(S&&S.g.st=='hunt'){S.g.st='flee';fx('repel')}}
+   this.addChat('sys',tr(`${p.n} 引爆了紫外闪光弹！`,`${p.n} fired a UV flashbang!`));
+  }else if(d.t=='cr'){
+   this.addChat('sys',tr(`${p.n} 开启了补给箱：${d.zh||''}`,`${p.n} looted a crate: ${d.en||''}`));
   }else if(d.t=='pg'){
    this.pings.push({x:d.x,y:d.y,z:d.z||1.5,lv:d.lv||'',who:p.n,t:now+7500});
    if(snd)fx('beep');
@@ -260,6 +269,9 @@ const MP={
  sendCCTV(){this.send({t:'cctv'})},
  sendFuse(b){this.send({t:'ev',k:'fuse',b:b||''})},
  sendFlare(x,y,z,vx,vy,vz,lv){this.send({t:'fl',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),vx:+vx.toFixed(2),vy:+vy.toFixed(2),vz:+vz.toFixed(2),lv})},
+ sendLantern(x,y,z,lv){this.send({t:'ln',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),lv})},
+ sendFlash(x,y,z,lv){this.send({t:'fb',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),lv})},
+ sendCrate(zh,en){this.send({t:'cr',zh,en})},
  sendCaught(){this.send({t:'ct'})},
  sendPing(){
   if(!this.on)return;

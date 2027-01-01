@@ -80,13 +80,17 @@ body.touch #compass{top:8px;max-width:38vw}#hud:has(#msg:not(:empty)) #tip{botto
 .bar{height:10px;border:1px solid #8b8873;background:#0f1110b0;padding:1px}.bar i{display:block;height:100%;background:#c9a55c}.bar i.low{background:#b4482f}
 #msg{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(560px,86vw);text-align:center;padding:8px 14px;background:#0f1110c0}
 #use{position:absolute;left:50%;top:56%;transform:translateX(-50%);text-align:center;padding:8px 14px;background:#0f1110c0}#use .bar{width:180px;margin:6px auto 0}
-#hud:has(#map:not([hidden])) #msg{bottom:12px;z-index:1}#hud:has(#map:not([hidden])) #tip{display:none}
+#hud:has(#map:not([hidden])) #msg{bottom:12px;z-index:1}#hud:has(#map:not([hidden])) #tip,#hud:has(#map:not([hidden])) #gear{display:none}
+#gear{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;z-index:2}#gear[hidden]{display:none}
+.gbtn{padding:5px 9px;background:#151817d4;color:#d6d2c0;border:1px solid #6c6a5a;font:12.5px/1.1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none}
+.gbtn:hover{border-color:#c9a55c;color:#f0ead2}.gbtn:active{background:#b0812f;color:#15120a}.gbtn.empty{opacity:.45}.gbtn kbd{color:#e0c077;font:bold 11.5px/1 inherit}
+#flash{position:fixed;inset:0;background:radial-gradient(circle,#ffffff,#d6d0ff 55%,#7c68e0);opacity:0;pointer-events:none;transition:opacity .45s ease-out;z-index:3}#flash.on{opacity:.88;transition:none}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,calc(72vh * 1.21));height:auto;z-index:1;image-rendering:auto;border:3px solid #2b2519}
 #map[hidden]{display:none}
 #fade{position:fixed;inset:0;background:#050606;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}
-body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right:14px}body.touch #where{top:auto;bottom:138px}
+body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right:14px}body.touch #where{top:auto;bottom:138px}body.touch #gear{bottom:16px}
 #t-use{position:fixed;right:20px;bottom:92px;min-width:74px;min-height:54px;z-index:2}#t-crouch{position:fixed;right:104px;bottom:24px;min-width:68px;min-height:54px;z-index:2}#t-flare{position:fixed;right:104px;bottom:92px;min-width:68px;min-height:54px;z-index:2}#t-use[hidden],#t-torch[hidden],#t-map[hidden],#t-reset[hidden],#t-flare[hidden],#t-crouch[hidden]{display:none}
-@media(max-width:760px){#where{bottom:138px}#goal{top:64px;left:18px;font-size:13px}#compass{max-width:80vw}#tip{bottom:84px;width:max-content}#hud:has(#msg:not(:empty)) #tip{display:none}#bars{right:18px}#hud:has(#map:not([hidden])) #tip{display:none}}
+@media(max-width:760px){#where{bottom:138px}#goal{top:64px;left:18px;font-size:13px}#compass{max-width:80vw}#tip{bottom:84px;width:max-content}#hud:has(#msg:not(:empty)) #tip{display:none}#bars{right:18px}body:not(.touch) #bars{bottom:62px}#gear{gap:4px}.gbtn{padding:5px 6px;font-size:11.5px}}
 @media(max-width:560px){dl{grid-template-columns:max-content 1fr}}
 @media(max-height:760px){#title{width:210px}#story{margin-top:6px;font-size:13.5px}#btns{margin:10px 0 12px}#go{padding:7px 18px}#go2,#go3{padding:6px 14px}#mp-panel{padding:9px 12px;margin-bottom:10px}dl{margin-bottom:8px;gap:1px 16px;font-size:13px}.opt{margin:3px 0;font-size:13px}small{margin-top:6px}#menu{padding-bottom:2.5vh}}
 @media(max-height:560px){#story{margin-top:8px;font-size:14px}#btns{margin:10px 0}#title{width:220px}dl{margin-bottom:10px}#menu{padding-bottom:3vh}}
@@ -96,7 +100,8 @@ body.touch #goal{top:104px;left:18px}body.touch #bars{bottom:auto;top:66px;right
 <canvas id="c" tabindex="0" aria-label="First-person view of the campus"></canvas>
 <canvas id="where"></canvas>
 <div id="touch" hidden><div id="t-top"><button id="t-chat" class="tbtn" type="button" hidden>Chat</button><button id="t-map" class="tbtn" type="button">Map</button><button id="t-torch" class="tbtn" type="button">Torch</button><button id="t-reset" class="tbtn" type="button" aria-label="Return to gate">Gate</button><button id="t-menu" class="tbtn" type="button" aria-label="Pause menu">Menu</button></div><button id="t-crouch" class="tbtn" type="button">Sneak</button><button id="t-flare" class="tbtn" type="button" hidden>Flare</button><button id="t-jump" class="tbtn" type="button" aria-label="Jump">Jump</button><button id="t-use" class="tbtn" type="button" hidden>Hold</button></div>
-<div id="hud" hidden><div id="goal"></div><div id="mp-hud" hidden></div><div id="peers"></div><canvas id="compass" hidden aria-hidden="true"></canvas><div id="mark" hidden><i></i><span></span></div><div id="tip" role="status" hidden></div><canvas id="map" hidden aria-label="Paper map of the campus"></canvas><div id="msg" role="status"></div><div id="use" hidden><span></span><div class="bar"><i></i></div></div><div id="chat" hidden><div id="chat-log"></div><form id="chat-form" hidden><input id="chat-in" type="text" maxlength="120" autocomplete="off"><button id="chat-send" type="submit">Send</button></form></div><div id="bars"><span id="l-torch">Torch</span><div class="bar"><i id="b-t"></i></div><span id="l-breath">Breath</span><div class="bar"><i id="b-s"></i></div><span id="l-noise" class="nz" hidden>Noise</span><div class="bar nz" hidden><i id="b-n"></i></div></div><div id="panel" role="dialog" aria-labelledby="p-t" hidden><div id="p-t"></div><div id="p-d"></div><div id="p-h"></div><div id="p-b"></div></div></div>
+<div id="hud" hidden><div id="goal"></div><div id="mp-hud" hidden></div><div id="peers"></div><canvas id="compass" hidden aria-hidden="true"></canvas><div id="mark" hidden><i></i><span></span></div><div id="tip" role="status" hidden></div><canvas id="map" hidden aria-label="Paper map of the campus"></canvas><div id="msg" role="status"></div><div id="use" hidden><span></span><div class="bar"><i></i></div></div><div id="chat" hidden><div id="chat-log"></div><form id="chat-form" hidden><input id="chat-in" type="text" maxlength="120" autocomplete="off"><button id="chat-send" type="submit">Send</button></form></div><div id="gear"><button id="g-1" class="gbtn" type="button"></button><button id="g-2" class="gbtn" type="button"></button><button id="g-3" class="gbtn" type="button"></button><button id="g-4" class="gbtn" type="button"></button></div><div id="bars"><span id="l-torch">Torch</span><div class="bar"><i id="b-t"></i></div><span id="l-breath">Breath</span><div class="bar"><i id="b-s"></i></div><span id="l-noise" class="nz" hidden>Noise</span><div class="bar nz" hidden><i id="b-n"></i></div></div><div id="panel" role="dialog" aria-labelledby="p-t" hidden><div id="p-t"></div><div id="p-d"></div><div id="p-h"></div><div id="p-b"></div></div></div>
+<div id="flash"></div>
 <div id="fade"></div>
 <div id="menu"><div id="box">
  <h1>顺德校区 Shunde Campus</h1><canvas id="title" aria-hidden="true"></canvas>
@@ -122,9 +127,9 @@ const META={"parts": {"pos": [0, 1755105], "nor": [7020420, 2340140], "aux": [93
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),[X0,X1,Y0,Y1]=META.ext;
 let LANG='zh',DIFF_ID=1;try{const s=localStorage.getItem('shunde-lang');if(s=='zh'||s=='en')LANG=s;const d=localStorage.getItem('shunde-diff');if(d=='0'||d=='1'||d=='2')DIFF_ID=+d}catch{}
 const DIFFS=[
- {zh:'标准',en:'Standard',lives:3,batt:105,spd:1.0,resp:1.0,burn:1.3,surge:0,limit:0,flares:2,hear:0,lampK:1.0,noiseK:1.0},
- {zh:'困难',en:'Hard',lives:2,batt:78,spd:1.22,resp:.72,burn:1.65,surge:1,limit:1800,flares:2,hear:1.0,lampK:.86,noiseK:1.3},
- {zh:'噩梦',en:'Nightmare',lives:1,batt:64,spd:1.38,resp:.55,burn:1.95,surge:2,limit:1500,flares:3,hear:1.5,lampK:.70,noiseK:1.6}
+ {zh:'标准',en:'Standard',lives:3,batt:105,spd:1.0,resp:1.0,burn:1.3,surge:0,limit:0,flares:2,drinks:1,flash:1,lanterns:1,hear:0,lampK:1.0,noiseK:1.0},
+ {zh:'困难',en:'Hard',lives:2,batt:78,spd:1.22,resp:.72,burn:1.65,surge:1,limit:1800,flares:2,drinks:1,flash:1,lanterns:0,hear:1.0,lampK:.86,noiseK:1.3},
+ {zh:'噩梦',en:'Nightmare',lives:1,batt:64,spd:1.38,resp:.55,burn:1.95,surge:2,limit:1500,flares:3,drinks:1,flash:1,lanterns:0,hear:1.5,lampK:.70,noiseK:1.6}
 ];
 const curDiff=()=>DIFFS[S?S.diff:DIFF_ID]||DIFFS[1];
 const tr=(zh,en)=>LANG=='zh'?zh:en,pn=a=>LANG=='zh'?a.zh:a.en;
@@ -399,7 +404,7 @@ const foot=b=>Math.floor(b/Math.PI-.75);let snd=null;const onStep=sp=>snd&&snd.s
 function step(dt){if(trans||PANEL||MP.chatOpen||(mode=='shift'&&S&&S.fade>0)){me.vx=me.vy=me.sp=0;return}const K=(...k)=>k.some(q=>keys.has(q))?1:0;let f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown')-stick.y,r=K('KeyD','ArrowRight')-K('KeyA','ArrowLeft')+stick.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
  const wantRun=K('ShiftLeft','ShiftRight')||Math.hypot(stick.x,stick.y)>.98;
  if(wantRun&&l>.1)me.crouch=false;
- const boost=S&&S.boost>0?1.18:1;
+ const boost=(S?S.boost:WBOOST)>0?1.18:1;
  const v=me.crouch?2.15:(breath(dt,wantRun,l>.1)?8.5*boost:3.9*boost),s=Math.sin(me.h),c=Math.cos(me.h),a=1-Math.exp(-dt*(me.ground?11:2.5));me.vx+=((s*f+c*r)*v-me.vx)*a;me.vy+=((c*f-s*r)*v-me.vy)*a;
  const ox=me.x,oy=me.y,dry=(x,y)=>floorAt(x,y,me.z+STEP)>-1;let nx=clamp(ox+me.vx*dt,X0+14,X1-14),ny=clamp(oy+me.vy*dt,Y0+14,Y1-14);
  if(!dry(nx,ny)){if(dry(nx,oy))ny=oy;else if(dry(ox,ny))nx=ox;else{nx=ox;ny=oy}}me.x=nx;me.y=ny;push(me);if(!dry(me.x,me.y)){me.x=ox;me.y=oy}
@@ -463,7 +468,7 @@ class Level{
  field(x,y){const G=this.G,F=new Int32Array(G.w*G.h).fill(-1);let k=G.id(x,y);if(!G.f[k]){let b=1e9,n=k;for(let j=0;j<G.f.length;j++)if(G.f[j]){const[u,v]=G.xy(j),d=Math.hypot(u-x,v-y);if(d<b){b=d;n=j}}k=n}const q=[k];F[k]=0;for(let i=0;i<q.length;i++){const c=q[i],a=c%G.w;for(const[d,ok]of[[1,a<G.w-1],[-1,a>0],[G.w,1],[-G.w,1]]){const j=c+d;if(ok&&j>=0&&j<F.length&&G.f[j]&&F[j]<0){F[j]=F[c]+1;q.push(j)}}}return F}
 }
 /* ---- going in and out ---- */
-const lit=()=>LV?AREA[LV.area].pw:1;
+const lit=()=>LV?Math.max(AREA[LV.area].pw,lanternNear(me.x,me.y,12,LV.key)?.85:0):1;
 function shipLevel(){const L=new Level(LV.def,LV.st);LV.def.build(L,LV.st,mode=='shift');Object.assign(LV,{L,acts:L.acts,items:L.items,F:null,ft:0});walls=L.walls;floors=L.floors;L.finish();L.grid()}
 function goIn(key){if(trans)return;const d=PLACES[key];$('#fade').classList.add('on');if(snd)snd.fx.door();if(S)ghostAway(1e9);trans={t:.5,f(){const st=IN[key]??=d.init?d.init():{};let m=1e9,area=0;AREA.forEach((a,i)=>{const q=Math.hypot(a.x-d.door[0],a.y-d.door[1]);if(q<m){m=q;area=i}});OUT={walls,floors,trunks,grounds,wet};LV={key,def:d,st,area,t:0,F:null,ft:0};trunks=Array(NX*NY);grounds=Array(NX*NY);wet=NOWET??=new Uint8Array(WG[0]*WG[1]);shipLevel();Object.assign(me,{x:0,y:1.15,z:0,ez:EYE,h:0,p:0,vx:0,vy:0,vz:0,bob:0,sp:0,ground:true});for(const k in was)was[k]=me[k];if(S){S.noise=Math.min(S.noise,.3);S.warned=false;S.g.a=0;S.g.st='away'}BALL=d.ball?{x:3,y:7,z:.13,vx:0,vy:0,vz:0,held:false,p:0}:null;caption(d.zh,d.en);$('#fade').classList.remove('on');hud()}}}
 function restoreOutside(){if(LV.st&&LV.st.fig){LV.st.fig=null;LV.st.ft=0}({walls,floors,trunks,grounds,wet}=OUT);const[x,y,h]=LV.def.door;Object.assign(me,{x:x+Math.sin(h)*1.6,y:y+Math.cos(h)*1.6,h,p:0,vx:0,vy:0,vz:0,bob:0,sp:0,ground:true});me.z=Math.max(0,floorAt(me.x,me.y,.8));me.ez=me.z+EYE;for(const k in was)was[k]=me[k];LV=null;OUT=null;BALL=null;closePanel();if(S){S.g.st='away';S.g.a=0;S.g.t=10+Math.random()*8;S.gas=0}}
@@ -497,8 +502,9 @@ function prowl(dt){const g=S.g,L=LV.L,df=curDiff();if(lit()>.5){if(g.st=='hunt')
 /* ---- one thing to use at a time ---- */
 function outActs(){const o=[];if(mode=='shift')for(const a of AREA)if(!a.on)o.push({x:a.x+Math.sin(a.h)*.3,y:a.y+Math.cos(a.h)*.3,r:2,f:()=>S.fuses?{t:tr('按住 E：装入保险丝并合闸通电','Hold E: fit a fuse and turn on the power'),hold:HOLD,go:()=>powerOn(a)}:{t:tr('缺少保险丝。请到标记建筑内寻找备用保险丝。','The fuse is missing. Look for one inside a marked building.')}});
  for(const k in PLACES){const d=PLACES[k];if(Math.hypot(d.door[0]-me.x,d.door[1]-me.y)<4)o.push({x:d.door[0]+Math.sin(d.door[2])*.2,y:d.door[1]+Math.cos(d.door[2])*.2,r:2.3,f:()=>({t:tr('E：进入'+d.zh,'E: go into '+d.the),go:()=>goIn(k)})})}
- if(Math.hypot(META.vend[0]-me.x,META.vend[1]-me.y)<4)o.push({x:META.vend[0],y:META.vend[1],r:2.2,f:()=>S&&!S.vend?{t:tr('按住 E：搜查自动售货机后面','Hold E: search behind the drinks machine'),hold:1.2,go:()=>{S.vend=1;S.batt=1;S.flares++;S.boost=30;fx('pickup');sayNow(tr('找到电池、1 枚声光诱饵和一罐功能饮料！手电已充满，冲刺加速 30 秒！','Found batteries, +1 Flare, and an Energy Drink! Torch full & 30s sprint boost!'),4200);hud()}}:{t:S?tr('后面已经没有别的东西了。','Nothing else back here.'):tr('E：买一瓶冰饮','E: get a cold drink'),go:S?undefined:()=>{fx('pour');sayNow(tr('冰红茶柠檬味，很甜。','Iced lemon tea. Very sweet.'),2400)}}});
- for(const nt of NOTES)if(!GOT_NOTES[nt.id]&&Math.hypot(nt.x-me.x,nt.y-me.y)<4.2)o.push({x:nt.x,y:nt.y,r:3.2,f:()=>({t:tr('E：拾取值班档案','E: collect lore note'),go:()=>{GOT_NOTES[nt.id]=1;fx('pickup');if(S){S.notes=(S.notes||0)+1;if(nt.rew=='flare')S.flares++;else if(nt.rew=='batt')S.batt=1;else if(nt.rew=='boost'){S.boost=30;S.breath=1;S.winded=false}}sayNow(tr(nt.zh,nt.en),6800);hud()}})});
+ if(Math.hypot(META.vend[0]-me.x,META.vend[1]-me.y)<4)o.push({x:META.vend[0],y:META.vend[1],r:2.2,f:()=>S&&!S.vend?{t:tr('按住 E：搜查自动售货机后面','Hold E: search behind the drinks machine'),hold:1.2,go:()=>{S.vend=1;S.batt=1;S.flares++;S.drinks++;S.flash++;fx('pickup');sayNow(tr('找到电池、诱饵 ×1、能量饮 ×1、紫外闪光弹 ×1！手电已充满！','Found batteries, +1 Flare, +1 Drink, +1 UV Flash! Torch full!'),4500);hud()}}:{t:S?tr('后面已经没有别的东西了。','Nothing else back here.'):tr('E：买一瓶冰饮','E: get a cold drink'),go:S?undefined:()=>{fx('pour');sayNow(tr('冰红茶柠檬味，很甜。','Iced lemon tea. Very sweet.'),2400)}}});
+ for(const nt of NOTES)if(!GOT_NOTES[nt.id]&&Math.hypot(nt.x-me.x,nt.y-me.y)<4.2)o.push({x:nt.x,y:nt.y,r:3.2,f:()=>({t:tr('E：拾取值班档案','E: collect lore note'),go:()=>{GOT_NOTES[nt.id]=1;fx('pickup');if(S){S.notes=(S.notes||0)+1;if(nt.rew=='flare')S.flares++;else if(nt.rew=='batt')S.batt=1;else if(nt.rew=='drink'){S.drinks++;S.breath=1;S.winded=false}}sayNow(tr(nt.zh,nt.en),6800);hud()}})});
+ for(const cr of CRATES)if(!GOT_CRATES[cr.id]&&Math.hypot(cr.x-me.x,cr.y-me.y)<4.2)o.push({x:cr.x,y:cr.y,r:3.2,f:()=>({t:tr('按住 E：打开校园补给箱','Hold E: open supply crate'),hold:.9,go:()=>{GOT_CRATES[cr.id]=1;fx('pickup');const b=gearBag(),it=cr.items;if(it.flares)b.flares+=it.flares;if(it.drinks)b.drinks+=it.drinks;if(it.flash)b.flash+=it.flash;if(it.lanterns)b.lanterns+=it.lanterns;if(S){if(it.batt)S.batt=1;if(it.emf)S.emf=true;if(it.med)S.lives=Math.min(3,S.lives+1)}if(MP.on)MP.sendCrate(cr.zh,cr.en);sayNow(tr(cr.zh,cr.en),5500);hud()}})});
  for(const[k,x,y,txt]of META.spots||[])if(Math.hypot(x-me.x,y-me.y)<4.2)o.push({x,y,r:3.2,f:()=>({t:tr('E：查看铭牌','E: read sign'),go:()=>{fx('page');sayNow(LANG=='zh'&&SPOTS_ZH[k]?SPOTS_ZH[k]:txt,5200)}})});return o}
 function choose(){let b=null,m=1e9,A=LV?LV.acts:outActs();for(const a of A){const dx=a.x-me.x,dy=a.y-me.y,d=Math.hypot(dx,dy);if(d>a.r)continue;const c=(Math.sin(me.h)*dx+Math.cos(me.h)*dy)/(d+1e-6);if(d>.7&&c<.25)continue;const s=d+(1-c)*2.4;if(s<m){const v=a.f();if(v){m=s;b={...v,id:a.x+','+a.y}}}}return b}
 function world(dt){if(trans){trans.t-=dt;if(trans.t<=0){const f=trans.f;trans=null;f()}usePress=false;cur=null;return}
@@ -552,7 +558,7 @@ lib:{en:'Library',zh:'图书馆',the:'the library',door:[176,-149.8,3.14],fuse:t
   L.box(11.8,3,0,1.4,.5,1.3,'wood',{rot:-Math.PI/2,front:'books'});posters(L,[[12.88,8,-Math.PI/2,'保持安静','QUIET PLEASE','#23506b']])}},
 /* kitchen: shut three gas valves on one breath */
 cant:{en:'Canteen',zh:'陶然轩',the:'the canteen',door:[-175.1,28.1,-3.13],fuse:true,task:st=>st.done?'':st.open.some(v=>v)?tr(`关闭后厨燃气阀门（已完成 ${st.open.filter(v=>!v).length} / 3）`,`Shut the gas valves in the kitchen (${st.open.filter(v=>!v).length} of 3)`):tr('从后厨保险丝柜取出保险丝','Take the fuse from the kitchen cabinet'),init:()=>({open:[1,1,1]}),
- tick(dt,st){const n=mode=='shift'?st.open.filter(v=>v).length:0;S&&(S.gas=n&&me.y>14.2?n:0);LV.gas=n/3;if(S&&n&&!st.told&&me.y>10.5){st.told=1;sayNow(tr('后厨弥漫着燃气味。先恢复体力再进去关闭阀门。','You can smell gas in the kitchen. Get your breath back first, then go in.'),4600)}if(S&&S.gas){S.breath-=dt*(.02+.015*n)*(S.tea?.65:1);if(S.breath<=0){S.breath=.35;S.winded=false;Object.assign(me,{x:10,y:12.6,vx:0,vy:0,sp:0,h:Math.PI});for(const k in was)was[k]=me[k];loud(.3);sayNow(tr('你被呛得咳嗽着退了出来。先喘口气再进去。','You stumble out coughing. Catch your breath before you go back.'),3600)}}},
+ tick(dt,st){const n=mode=='shift'?st.open.filter(v=>v).length:0;S&&(S.gas=n&&me.y>14.2?n:0);LV.gas=n/3;if(S&&n&&!st.told&&me.y>10.5){st.told=1;sayNow(tr('后厨弥漫着燃气味。先恢复体力再进去关闭阀门。','You can smell gas in the kitchen. Get your breath back first, then go in.'),4600)}if(S&&S.gas){S.breath-=dt*(.02+.015*n)*(S.tea?.65:1)*(S.boost>0?.6:1);if(S.breath<=0){S.breath=.35;S.winded=false;Object.assign(me,{x:10,y:12.6,vx:0,vy:0,sp:0,h:Math.PI});for(const k in was)was[k]=me[k];loud(.3);sayNow(tr('你被呛得咳嗽着退了出来。先喘口气再进去。','You stumble out coughing. Catch your breath before you go back.'),3600)}}},
  build(L,st,play){L.room(-12,0,12,14,{h:3.4,nx:4,ny:2,surf:'stone'});L.room(-12,14.2,12,22,{h:3.4,nx:4,ny:1,floor:'check'});for(const a of[[-12,0,12,0],[-12,0,-12,14.1],[12,0,12,14.1]])L.wall(...a,[],{h:3.4,lo:'blue'});for(const a of[[-12,14.1,-12,22],[12,14.1,12,22],[-12,22,12,22]])L.wall(...a,[],{h:3.4,lo:'glazed',hi:'plaster',split:2});L.wall(-12,14.1,12,14.1,[[-2,9,2.5],[10,1.3]],{h:3.4,lo:'blue'});L.entrance();for(const x of[-9,-5,5,9])L.window(x,.1,0,1.8,1.6);
   L.box(-2,14.1,0,9,.8,1.02,'steel',{top:'steel'});for(let i=0;i<5;i++)L.box(-5.4+i*1.7,14.1,1.02,1.1,.55,.12,'metal',{solid:false,top:'dark'});L.board(-2,13.68,2.58,4.6,.5,Math.PI,'#8c2a18',[['今日供应  Today: rice, soup, greens',.6,'#f3e6c4']],{ppm:80});
   for(const y of[3.6,6.6,9.6])for(const x of[-7.6,-2.6,2.6,7.6]){L.table(x,y,2.4,.9,0,'orange');for(const s of[-1,1])for(const a of[-.7,.1,.8])L.box(x+a,y+s*.72,0,.32,.32,.45,'metal',{solid:false});L.block(x,y-.72,2,.34,0,0,.45);L.block(x,y+.72,2,.34,0,0,.45)}
@@ -769,12 +775,12 @@ function compass(c,ang,label){const w=360,h=46,d=QG.dist<20?Math.round(QG.dist):
  for(let i=0;i<24;i++){const x=px(i*Math.PI/12);if(x<8||x>w-8)continue;q.fillStyle=i%6?'#8b8873':'#d6d2c0';if(i%6)q.fillRect(Math.round(x),i%3?12:8,1,i%3?6:10);else q.fillText(tr('北东南西','NESW')[i/6],x,11)}
  if(ang!==null){const x=clamp(px(ang),9,w-9),off=px(ang)!=x;q.fillStyle='#e0b04a';q.beginPath();if(off){const s=x<w/2?-1:1;q.moveTo(x+s*7,10);q.lineTo(x-s*4,3);q.lineTo(x-s*4,17)}else{q.moveTo(x,19);q.lineTo(x-7,6);q.lineTo(x,2);q.lineTo(x+7,6)}q.fill();if(t){q.font='13px "SimHei","Microsoft YaHei","Lucida Console",Consolas,monospace';q.lineWidth=3;q.strokeStyle='#0f1110';q.strokeText(t,w/2,34);q.fillStyle='#e8d9a0';q.fillText(t,w/2,34)}}}
 function questHTML(){const li=(t,d,c)=>`<li class="${d?'ok':c?'cur':''}">${t}</li>`,list=a=>{let c=true;return'<ul>'+a.map(([t,d])=>{const s=li(t,d,c&&!d);if(!d)c=false;return s}).join('')+'</ul>'};
- if(mode!='shift'){const n=Object.keys(QG.tour).length,nt=Object.keys(GOT_NOTES).length;if(QG.lv<1)return'';if(LV)return`<b>${pn(LV.def)}</b><br>${FREE[LV.key]?tr('参观'+FREE[LV.key][0],'See '+FREE[LV.key][1]):''}`;return QG.goal?`<b>${tr(`校园导览 ${n} / 9 · 档案 ${nt} / 6`,`Campus tour ${n} / 9 · Notes ${nt} / 6`)}</b><br>${QG.goal.t}${tr('：',': ')}${LANG=='zh'?QG.goal.s:QG.goal.s.toLowerCase()}`:`<b>${tr(`校园导览已完成 · 档案 ${nt} / 6`,`Campus tour complete · Notes ${nt} / 6`)}</b>`}
+ if(mode!='shift'){const n=Object.keys(QG.tour).length,nt=Object.keys(GOT_NOTES).length,cr=Object.keys(GOT_CRATES).length;if(QG.lv<1)return'';if(LV)return`<b>${pn(LV.def)}</b><br>${FREE[LV.key]?tr('参观'+FREE[LV.key][0],'See '+FREE[LV.key][1]):''}`;const wb=WBOOST>0?`<div id="shift-stat"><span class="st-tag boost">${tr('冲刺加速 ','Boost ')}${Math.ceil(WBOOST)}s</span></div>`:'';return(QG.goal?`<b>${tr(`校园导览 ${n} / 9 · 档案 ${nt}/6 · 补给 ${cr}/8`,`Campus tour ${n} / 9 · Notes ${nt}/6 · Crates ${cr}/8`)}</b><br>${QG.goal.t}${tr('：',': ')}${LANG=='zh'?QG.goal.s:QG.goal.s.toLowerCase()}`:`<b>${tr(`校园导览已完成 · 档案 ${nt}/6 · 补给 ${cr}/8`,`Tour complete · Notes ${nt}/6 · Crates ${cr}/8`)}</b>`)+wb}
  const df=curDiff(),tags=[];
  tags.push(`<span class="st-tag">${tr(df.zh,df.en)}</span>`);
  if(S.limit>0){const rem=Math.max(0,Math.ceil(S.limit-S.t)),mm=Math.floor(rem/60),ss=String(rem%60).padStart(2,'0');tags.push(`<span class="st-tag${rem<=120?' warn':''}">${tr('倒计时 ','Left ')}${mm}:${ss}</span>`)}
- tags.push(`<span class="st-tag">${tr('诱饵[Q] ','Flare[Q] ')}${S.flares}</span>`);
  tags.push(`<span class="st-tag">${tr('档案 ','Notes ')}${S.notes||0}/6</span>`);
+ if(S.emf){const d=S.g.st=='hunt'?Math.round(Math.hypot(S.g.x-me.x,S.g.y-me.y)):999;tags.push(d<65?`<span class="st-tag warn">${tr('雷达 ','EMF ')}${d}${tr('米','m')}</span>`:`<span class="st-tag on">${tr('雷达：安全','EMF: Safe')}</span>`)}
  if(me.crouch)tags.push(`<span class="st-tag on">${tr('潜行静音','Stealth')}</span>`);
  if(S.boost>0)tags.push(`<span class="st-tag boost">${tr('冲刺加速 ','Boost ')}${Math.ceil(S.boost)}s</span>`);
  if(S.surge>0)tags.push(`<span class="st-tag warn">${tr('⚠️ 电网波动','⚠️ Grid Surge')}</span>`);
@@ -1013,6 +1019,15 @@ const MP={
   }else if(d.t=='fl'){
    spawnFlare(d.x,d.y,d.z,d.vx||0,d.vy||0,d.vz||0,d.lv||'',true);
    this.addChat('sys',tr(`${p.n} 投掷了声光诱饵！`,`${p.n} tossed a decoy flare!`));
+  }else if(d.t=='ln'){
+   spawnLantern(d.x,d.y,d.z||0,d.lv||'',true);
+   this.addChat('sys',tr(`${p.n} 部署了便携应急灯（临时安全区）！`,`${p.n} deployed a safe lantern!`));
+  }else if(d.t=='fb'){
+   const myLv=LV?LV.key:'';
+   if(d.lv==myLv&&Math.hypot((d.x||0)-me.x,(d.y||0)-me.y)<28){triggerFlashFX();if(S&&S.g.st=='hunt'){S.g.st='flee';fx('repel')}}
+   this.addChat('sys',tr(`${p.n} 引爆了紫外闪光弹！`,`${p.n} fired a UV flashbang!`));
+  }else if(d.t=='cr'){
+   this.addChat('sys',tr(`${p.n} 开启了补给箱：${d.zh||''}`,`${p.n} looted a crate: ${d.en||''}`));
   }else if(d.t=='pg'){
    this.pings.push({x:d.x,y:d.y,z:d.z||1.5,lv:d.lv||'',who:p.n,t:now+7500});
    if(snd)fx('beep');
@@ -1045,6 +1060,9 @@ const MP={
  sendCCTV(){this.send({t:'cctv'})},
  sendFuse(b){this.send({t:'ev',k:'fuse',b:b||''})},
  sendFlare(x,y,z,vx,vy,vz,lv){this.send({t:'fl',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),vx:+vx.toFixed(2),vy:+vy.toFixed(2),vz:+vz.toFixed(2),lv})},
+ sendLantern(x,y,z,lv){this.send({t:'ln',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),lv})},
+ sendFlash(x,y,z,lv){this.send({t:'fb',x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),lv})},
+ sendCrate(zh,en){this.send({t:'cr',zh,en})},
  sendCaught(){this.send({t:'ct'})},
  sendPing(){
   if(!this.on)return;
@@ -1235,28 +1253,97 @@ const PACKS=[[199,232],[164,139],[435,195],[316,-162],[22,-155],[-107,-170],[-37
 const NOTES=[
  {id:'n0',x:193.5,y:447.5,rew:'flare',zh:'档案 1/6【北门门岗】：「今晚九点总闸跳闸前，监控拍到有人从影壁墙后走了出来，但校门根本没开过。」（获得 1 枚声光诱饵）',en:'Note 1/6 [North Gate]: "Right before the 9 PM blackout, CCTV caught someone stepping out from behind the screen wall—though the gate never opened." (+1 Flare)'},
  {id:'n1',x:175.5,y:383.2,rew:'batt',zh:'档案 2/6【影壁墙南】：「老值班员留话：电网波动时路灯会闪，安全范围会骤减，蹲下潜行（C）能让它听不见脚步。」（手电充满电）',en:'Note 2/6 [Screen Wall]: "Old caretaker note: During grid surges the lamps flicker and shrink. Crouch (C) to silence your steps." (Torch recharged)'},
- {id:'n2',x:175.5,y:111.5,rew:'boost',zh:'档案 3/6【升旗广场】：「配电箱的备用发电机最多撑到凌晨两点。喝下这罐冰镇功能饮料，提速冲刺吧！」（30 秒肾上腺素加速）',en:'Note 3/6 [Flag Square]: "The backup generator dies at 02:00 AM. Drink this cold energy can and sprint!" (30s Adrenaline Boost)'},
- {id:'n3',x:33.3,y:55.6,rew:'flare',zh:'档案 4/6【虹桥北头】：「景湖起雾时它跑得更快。按 Q 扔出一枚声光诱饵，能把它引开十几秒。」（获得 1 枚声光诱饵）',en:'Note 4/6 [Hongqiao Bridge]: "It moves faster when fog rises off Jinghu Lake. Press Q to toss a flare and lure it away." (+1 Flare)'},
+ {id:'n2',x:175.5,y:111.5,rew:'drink',zh:'档案 3/6【升旗广场】：「配电箱的备用发电机最多撑到凌晨两点。带走这罐葡萄糖能量饮，按 2 随时冲刺！」（获得 1 罐能量饮）',en:'Note 3/6 [Flag Square]: "The backup generator dies at 02:00 AM. Take this glucose drink—press 2 to sprint anytime!" (+1 Energy Drink)'},
+ {id:'n3',x:33.3,y:55.6,rew:'flare',zh:'档案 4/6【虹桥北头】：「景湖起雾时它跑得更快。按 1 或 Q 扔出一枚声光诱饵，能把它引开十几秒。」（获得 1 枚声光诱饵）',en:'Note 4/6 [Hongqiao Bridge]: "It moves faster when fog rises off Jinghu Lake. Press 1 or Q to toss a flare and lure it away." (+1 Flare)'},
  {id:'n4',x:176.0,y:-170.5,rew:'batt',zh:'档案 5/6【誓言碑广场】：「门诊部药柜藏着急救包，行政楼保安室能开全校监控。高难度下千万别忘了它们。」（手电充满电）',en:'Note 5/6 [Oath Plaza]: "First aid is locked in the Clinic; security cameras live in Admin. Do not skip them on Hard or Nightmare." (Torch recharged)'},
- {id:'n5',x:-268.0,y:21.5,rew:'boost',zh:'档案 6/6【如意坊骑楼】：「如果听见远处低沉电流声，说明电网波动要来了。手电和诱饵是今晚最好的朋友。」（30 秒肾上腺素加速）',en:'Note 6/6 [Ruyi Fang]: "A low electrical hum warns of a grid surge. Your torch and flares are your best friends tonight." (30s Adrenaline Boost)'}
+ {id:'n5',x:-268.0,y:21.5,rew:'drink',zh:'档案 6/6【如意坊骑楼】：「如果听见远处低沉电流声，说明电网波动要来了。能量饮与应急灯能帮你化险为夷。」（获得 1 罐能量饮）',en:'Note 6/6 [Ruyi Fang]: "A low electrical hum warns of a grid surge. Energy drinks and lanterns will save your night." (+1 Energy Drink)'}
 ];
-const FLARES=[],GOT_NOTES={};
+/* 8 campus emergency supply crates across SMU Shunde landmarks */
+const CRATES=[
+ {id:'c0',x:144.0,y:461.5,items:{lanterns:1,drinks:1},zh:'校巴候车亭补给箱：获得【便携应急灯 ×1】、【葡萄糖能量饮 ×1】！',en:'Bus Stop Crate: +1 Safe Lantern, +1 Energy Drink!'},
+ {id:'c1',x:246.0,y:196.0,items:{emf:1,flash:1},zh:'秋实堂实验补给箱：获得【电磁感应仪（黑影距离雷达）】、【紫外闪光弹 ×1】！',en:'Qiushi Lab Crate: +EMF Stalker Radar & +1 UV Flashbang!'},
+ {id:'c2',x:-317.5,y:54.5,items:{flares:2,lanterns:1},zh:'校园快递驿站补给箱：获得【声光诱饵 ×2】、【便携应急灯 ×1】！',en:'Parcel Station Crate: +2 Decoy Flares, +1 Safe Lantern!'},
+ {id:'c3',x:-342.0,y:229.0,items:{drinks:2,batt:1},zh:'田径场体育补给箱：获得【葡萄糖能量饮 ×2】并充满手电电量！',en:'Track Crate: +2 Energy Drinks & full torch charge!'},
+ {id:'c4',x:8.0,y:-72.5,items:{flash:1,lanterns:1},zh:'凌云塔广场补给箱：获得【紫外闪光弹 ×1】、【便携应急灯 ×1】！',en:'Lingyun Tower Crate: +1 UV Flashbang, +1 Safe Lantern!'},
+ {id:'c5',x:-210.0,y:-72.0,items:{med:1,drinks:1},zh:'书院区医务箱：获得【医用急救包（+1 生存机会）】、【葡萄糖能量饮 ×1】！',en:'Academy Med Crate: +1 Medkit (+1 Chance), +1 Energy Drink!'},
+ {id:'c6',x:225.0,y:-155.0,items:{flares:1,flash:1},zh:'图书馆东侧补给箱：获得【声光诱饵 ×1】、【紫外闪光弹 ×1】！',en:'Library East Crate: +1 Decoy Flare, +1 UV Flashbang!'},
+ {id:'c7',x:462.0,y:125.0,items:{lanterns:1,batt:1},zh:'康复学院补给箱：获得【便携应急灯 ×1】并充满手电电量！',en:'Rehab Crate: +1 Safe Lantern & full torch charge!'}
+];
+const FLARES=[],LANTERNS=[],GOT_NOTES={},GOT_CRATES={};
+let WGEAR={flares:3,drinks:3,flash:3,lanterns:3},WBOOST=0;
+const gearBag=()=>S||WGEAR;
 const LAMP_R=9.5,HOLD=2.2;let mode='walk',S=null,useKey=false,over=null,lastHudSec=-1;
 const el={goal:$('#goal'),msg:$('#msg'),use:$('#use'),ut:$('#use span'),ub:$('#use i'),bt:$('#b-t'),bs:$('#b-s'),map:$('#map')};
 const fx=(k,...a)=>{if(snd)snd.fx[k](...a)};
+function triggerFlashFX(){const f=$('#flash');if(!f)return;f.classList.add('on');void f.offsetWidth;setTimeout(()=>f.classList.remove('on'),45)}
 function spawnFlare(x,y,z,vx,vy,vz,lv,remote){
  FLARES.push({x,y,z,vx,vy,vz,t:12.5,lv:lv||''});
  fx('valve');
  if(!remote&&MP.on)MP.sendFlare(x,y,z,vx,vy,vz,lv||'');
 }
+function spawnLantern(x,y,z,lv,remote){
+ LANTERNS.push({x,y,z,t:45,lv:lv||''});
+ fx('unlock');
+ if(!remote&&MP.on)MP.sendLantern(x,y,z,lv||'');
+}
 function flareKey(){
- if(mode!='shift'||!S||S.win||S.fade||trans||PANEL||MP.chatOpen)return;
- if(S.flares<=0){sayNow(tr('没有声光诱饵了！可在校园地标档案处拾取补给。','No flares left! Scavenge campus lore notes for more.'),2600);return}
- S.flares--;
+ if(!playing||trans||PANEL||MP.chatOpen||(S&&(S.win||S.fade)))return;
+ const b=gearBag();
+ if(b.flares<=0){sayNow(tr('没有声光诱饵了！可在校园补给箱或档案处获取。','No flares left! Scavenge campus crates or notes.'),2600);return}
+ b.flares--;
  const sp=9.5,cp=Math.cos(me.p+.22),vx=Math.sin(me.h)*cp*sp,vy=Math.cos(me.h)*cp*sp,vz=Math.sin(me.p+.22)*sp+1.6;
  spawnFlare(me.x+Math.sin(me.h)*.5,me.y+Math.cos(me.h)*.5,me.ez-.2,vx,vy,vz,LV?LV.key:'',false);
- sayNow(tr(`已投掷声光诱饵！剩余 ${S.flares} 枚。`,`Flare tossed! ${S.flares} left.`),2200);
+ sayNow(tr(`已投掷声光诱饵！剩余 ${b.flares} 枚。`,`Flare tossed! ${b.flares} left.`),2200);
  hud();
+}
+function drinkKey(){
+ if(!playing||trans||PANEL||MP.chatOpen||(S&&(S.win||S.fade)))return;
+ const b=gearBag();
+ if(b.drinks<=0){sayNow(tr('没有葡萄糖能量饮了！可在校园补给箱或自动售货机获取。','No energy drinks left! Find more in supply crates.'),2600);return}
+ b.drinks--;fx('pour');
+ if(S){S.boost=25;S.breath=1;S.winded=false}else WBOOST=25;
+ sayNow(tr(`喝下葡萄糖能量饮！25 秒冲刺加速与无限体力（剩余 ${b.drinks}）。`,`Glucose drink! 25s sprint boost & full stamina (${b.drinks} left).`),2800);
+ hud();
+}
+function flashKey(){
+ if(!playing||trans||PANEL||MP.chatOpen||(S&&(S.win||S.fade)))return;
+ const b=gearBag();
+ if(b.flash<=0){sayNow(tr('没有紫外闪光弹了！可在校园补给箱中获取。','No UV flashbangs left! Check campus supply crates.'),2600);return}
+ b.flash--;triggerFlashFX();fx('power');
+ if(MP.on)MP.sendFlash(me.x,me.y,me.z,LV?LV.key:'');
+ let hit=false;
+ if(S&&S.g.st=='hunt'&&Math.hypot(S.g.x-me.x,S.g.y-me.y)<26){S.g.st='flee';S.g.burn=2;fx('repel');hit=true}
+ if(S&&LV)S.noise=0;
+ sayNow(hit?tr(`紫外闪光弹致盲并击退了黑影！（剩余 ${b.flash}）`,`UV Flashbang blinded and repelled the stalker! (${b.flash} left)`):tr(`已引爆紫外闪光弹！（剩余 ${b.flash}）`,`UV Flashbang detonated! (${b.flash} left)`),2800);
+ hud();
+}
+function lanternKey(){
+ if(!playing||trans||PANEL||MP.chatOpen||(S&&(S.win||S.fade)))return;
+ const b=gearBag();
+ if(b.lanterns<=0){sayNow(tr('没有便携应急灯了！可在校园绿色补给箱中获取。','No safe lanterns left! Find them in green supply crates.'),2600);return}
+ b.lanterns--;
+ const lx=me.x+Math.sin(me.h)*1.5,ly=me.y+Math.cos(me.h)*1.5,lz=LV?0:Math.max(0,floorAt(lx,ly,me.z+.8));
+ spawnLantern(lx,ly,lz,LV?LV.key:'',false);
+ sayNow(tr(`已部署便携应急灯！45 秒内形成临时安全光圈（剩余 ${b.lanterns}）。`,`Safe lantern deployed! 45s temporary safe zone (${b.lanterns} left).`),3200);
+ hud();
+}
+function useSlot(n){if(n==1)flareKey();else if(n==2)drinkKey();else if(n==3)flashKey();else if(n==4)lanternKey()}
+function lanternNear(x,y,r=6.8,lv=''){
+ for(const l of LANTERNS){if(l.lv!=(lv||''))continue;if(Math.hypot(l.x-x,l.y-y)<r)return l}
+ return null;
+}
+function updateGearUI(){
+ const b=gearBag(),defs=[
+  [1,tr('诱饵','Flare'),b.flares],
+  [2,tr('能量饮','Drink'),b.drinks],
+  [3,tr('闪光弹','Flash'),b.flash],
+  [4,tr('应急灯','Light'),b.lanterns]
+ ];
+ for(const[n,nm,cnt]of defs){
+  const e=$('#g-'+n);if(!e)continue;
+  e.innerHTML=`<kbd>${n}</kbd>${nm} ×${cnt}`;
+  e.className='gbtn'+(cnt>0?'':' empty');
+ }
 }
 function activeFlare(lv,x,y,maxR){
  let b=null,m=maxR;
@@ -1265,6 +1352,8 @@ function activeFlare(lv,x,y,maxR){
 }
 function stepFlares(dt){
  const myLv=LV?LV.key:'';
+ for(let i=LANTERNS.length-1;i>=0;i--){LANTERNS[i].t-=dt;if(LANTERNS[i].t<=0)LANTERNS.splice(i,1)}
+ if(WBOOST>0)WBOOST=Math.max(0,WBOOST-dt);
  for(let i=FLARES.length-1;i>=0;i--){
   const f=FLARES[i];f.t-=dt;if(f.t<=0){FLARES.splice(i,1);continue}
   if(Math.abs(f.vx)+Math.abs(f.vy)+Math.abs(f.vz)>.05){
@@ -1285,24 +1374,24 @@ function stepFlares(dt){
 }
 function effLampR(){const d=curDiff();return LAMP_R*d.lampK*(S&&S.surge>0?.55:1)}
 function breath(dt,want,moving){if(mode!='shift')return want;if(S.boost>0&&!S.gas)return want;if(S.gas)return want&&S.breath>.02;if(want&&moving&&!S.winded){S.breath-=dt/(S.tea?11:8);if(S.breath<=0){S.breath=0;S.winded=true}return true}S.breath=Math.min(1,S.breath+dt/(moving?13:7));if(S.breath>.3)S.winded=false;return false}
-function lampNear(x,y,r){let b=null,m=r;for(let i=0;i<lampArea.length;i++){if(AREA[lampArea[i]].pw<.5)continue;const d=Math.hypot(D.lamp[i*3]-x,D.lamp[i*3+1]-y);if(d<m){m=d;b=i}}return b===null?null:{i:b,d:m}}
+function lampNear(x,y,r){if(lanternNear(x,y,6.8,''))return{i:-1,d:0};let b=null,m=r;for(let i=0;i<lampArea.length;i++){if(AREA[lampArea[i]].pw<.5)continue;const d=Math.hypot(D.lamp[i*3]-x,D.lamp[i*3+1]-y);if(d<m){m=d;b=i}}return b===null?null:{i:b,d:m}}
 function sight(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay);if(L<1e-4)return true;const c=(p,q,r,s,t,u)=>(r-p)*(u-q)-(s-q)*(t-p),done=new Set();for(let d=0;d<=L;d+=2){const k=cell(ax+(bx-ax)*d/L,ay+(by-ay)*d/L);if(done.has(k))continue;done.add(k);for(const s of walls[k]||[])if(s[5]>1.7&&s[4]<1.5&&c(s[0],s[1],s[2],s[3],ax,ay)*c(s[0],s[1],s[2],s[3],bx,by)<0&&c(ax,ay,bx,by,s[0],s[1])*c(ax,ay,bx,by,s[2],s[3])<0)return false}return true}
 function clearSpot(x,y){const p={x,y,z:Math.max(0,floorAt(x,y,.6))};if(floorAt(x,y,.6)<-.5)return false;push(p);return Math.hypot(p.x-x,p.y-y)<.02}
-function startShift(){if(LV)restoreOutside();IN={};FLARES.length=0;for(const k in GOT_NOTES)delete GOT_NOTES[k];trans=null;mode='shift';over=null;reset();MSG.q.length=0;MSG.end=0;
+function startShift(){if(LV)restoreOutside();IN={};FLARES.length=0;LANTERNS.length=0;for(const k in GOT_NOTES)delete GOT_NOTES[k];for(const k in GOT_CRATES)delete GOT_CRATES[k];trans=null;mode='shift';over=null;reset();MSG.q.length=0;MSG.end=0;
  const df=DIFFS[DIFF_ID]||DIFFS[1];
- S={diff:DIFF_ID,fuses:0,flares:df.flares,boost:0,notes:0,surge:0,nextSurge:df.surge?(df.surge==2?34:52):9e9,limit:df.limit,noise:0,gas:0,t:0,done:0,lives:df.lives,breath:1,winded:false,batt:1,torch:false,win:0,fade:0,heart:0,caught:0,
+ S={diff:DIFF_ID,fuses:0,flares:df.flares,drinks:df.drinks,flash:df.flash,lanterns:df.lanterns,emf:false,boost:0,notes:0,surge:0,nextSurge:df.surge?(df.surge==2?34:52):9e9,limit:df.limit,noise:0,gas:0,t:0,done:0,lives:df.lives,breath:1,winded:false,batt:1,torch:false,win:0,fade:0,heart:0,caught:0,
   packs:PACKS.map(([x,y])=>{for(let r=1.4;r<4;r+=.5)for(let a=0;a<12;a++){const X=x+Math.sin(a/6*Math.PI)*r,Y=y+Math.cos(a/6*Math.PI)*r;if(clearSpot(X,Y)&&LAND[landId(X,Y)])return{x:X,y:Y,z:Math.max(0,floorAt(X,Y,.6))}}return null}).filter(Boolean),
   g:{st:'away',t:Math.round(36*df.resp),x:0,y:0,a:0,burn:0,wait:0,stuck:0,born:0}};
  for(const a of AREA){a.on=a.i==6;a.pw=a.p0=a.on?1:0}env.night=1;env.torch=0;$('#fade').classList.remove('on');el.msg.textContent='';el.map.hidden=true;
  say(tr(`【${df.zh}难度】晚上九点，全校突发停电。今晚由你值夜班。`,`[${df.en}] The power failed at nine. You are the caretaker on duty.`));
  if(df.limit)say(tr(`备用发电机将在 ${Math.round(df.limit/60)} 分钟后彻底耗尽，请在此前恢复全部 6 处配电箱！`,`Backup power dies in ${Math.round(df.limit/60)} min. Restore all 6 switch boxes before then!`),5600);
  else say(tr('六个配电箱需要手动合闸，每个配电箱都要先从建筑内找到备用保险丝。','Six switch boxes have to be turned on by hand. Each one needs a fuse from inside a building.'),5600);
- say(tr('新技能：按 C 蹲下潜行消除脚步声，按 Q 投掷声光诱饵引开黑影。','Tactics: press C to crouch silently, and Q to toss a decoy flare.'),5600);
+ say(tr('快捷道具栏 [1]诱饵 [2]能量饮 [3]闪光弹 [4]应急灯，地图绿点为补给箱！','Gear bar: [1]Flare [2]Drink [3]Flash [4]Lantern. Green squares on map are supply crates!'),6000);
  Object.assign(QG,{key:'',goal:null,step:'',hintT:0});RIG.on=false;lastHudSec=-1;hud()}
-function startWalk(){Object.assign(QG,{key:'',goal:null,step:'',tour:{}});RIG.on=RIG2.on=false;if(LV)restoreOutside();IN={};FLARES.length=0;for(const k in GOT_NOTES)delete GOT_NOTES[k];trans=null;MSG.q.length=0;MSG.end=0;mode='walk';S=null;over=null;for(const a of AREA){a.on=true;a.pw=a.p0=1}env.night=0;env.torch=0;bills.length=beacons.length=0;$('#hud').hidden=true;$('#t-use').hidden=true;$('#t-flare').hidden=true;el.map.hidden=true;el.msg.textContent='';$('#fade').classList.remove('on');if(snd)snd.dread(0,0)}
+function startWalk(){Object.assign(QG,{key:'',goal:null,step:'',tour:{}});RIG.on=RIG2.on=false;if(LV)restoreOutside();IN={};FLARES.length=0;LANTERNS.length=0;WGEAR={flares:3,drinks:3,flash:3,lanterns:3};WBOOST=0;for(const k in GOT_NOTES)delete GOT_NOTES[k];for(const k in GOT_CRATES)delete GOT_CRATES[k];trans=null;MSG.q.length=0;MSG.end=0;mode='walk';S=null;over=null;for(const a of AREA){a.on=true;a.pw=a.p0=1}env.night=0;env.torch=0;bills.length=beacons.length=0;$('#hud').hidden=true;$('#t-use').hidden=true;$('#t-flare').hidden=true;el.map.hidden=true;el.msg.textContent='';$('#fade').classList.remove('on');if(snd)snd.dread(0,0)}
 function torchKey(){if(mode!='shift'||S.win||S.fade)return;if(!S.torch&&S.batt<=0){say(tr('手电没电了。去配电箱合闸或捡起电池可充满电。','The torch is flat. A switch box or a battery will charge it.'),3000);return}S.torch=!S.torch;fx('click')}
 function mapKey(){if(S&&(S.win||S.fade))return;el.map.hidden=!el.map.hidden;if(!el.map.hidden)drawMap()}
-function hud(){$('#hud').hidden=false;$('#hud').className=mode=='shift'?'':'walk';const h=questHTML();if(el.goal.innerHTML!=h)el.goal.innerHTML=h}
+function hud(){$('#hud').hidden=false;$('#hud').className=mode=='shift'?'':'walk';const h=questHTML();if(el.goal.innerHTML!=h)el.goal.innerHTML=h;updateGearUI()}
 function powerOn(a,remote,who){if(a.on)return;a.on=true;if(!remote)S.fuses=Math.max(0,S.fuses-1);S.done++;S.batt=1;fx('power');MSG.q.length=0;MSG.end=0;hud();if(S.g.st=='hunt')S.g.st='flee';if(!remote&&MP.on){MP.sendPower(a.i);MP.addChat('sys',tr(`你恢复了${a.zh}的供电！`,`You restored power to ${a.en}!`))}else if(remote&&who){MP.addChat('sys',tr(`${who} 恢复了${a.zh}的供电！`,`${who} restored power to ${a.en}!`))}if(S.done>=6){S.win=.001;S.torch=false;ghostAway(1e9);say(tr('这是最后一个配电箱。天快亮了。','That was the last one. It is getting light.'),7000);fx('dawn');el.map.hidden=true}else{say(remote&&who?tr(`${who} 恢复了${a.zh}供电！手电已充满。`,`${who} restored power to ${a.en}. Torch charged.`):tr(`${a.zh}：电力已恢复，手电已充满。`,`${a.en}: power is on. Torch charged.`),3400);say(tr(`值班日志 ${HOURS[Math.min(5,S.done-1)]}：${LOG[a.i][0]}`,`Log, ${HOURS[Math.min(5,S.done-1)]}. ${LOG[a.i][1]}`),7000)}}
 function fmtTime(t){const m=Math.floor(t/60),s=String(Math.floor(t%60)).padStart(2,'0');return tr(`${m} 分 ${s} 秒`,`${m} min ${s} s`)}
 function finish(win,reason){let best=null;if(win)try{const k='shunde-shift-best-'+S.diff,b=+localStorage.getItem(k)||1e9;if(S.t<b){localStorage.setItem(k,S.t);if(b<1e9)best={isNew:1}}else best={isNew:0,t:b}}catch{}
@@ -1355,13 +1444,15 @@ function shift(dt){stepFlares(dt);if(mode!='shift')return;const df=curDiff();S.t
 function shiftFrame(now){bills.length=beacons.length=0;
  if(MSG.end<now){if(MSG.q.length){const[t,ms]=MSG.q.shift();el.msg.textContent=t;MSG.end=now+ms}else el.msg.textContent=''}
  el.use.hidden=!cur||!!PANEL;$('#t-use').hidden=!cur;if(cur){el.ut.textContent=coarse?(LANG=='zh'?cur.t.replace(/^按住 E[：:]\s*/,'长按：').replace(/^E[：:]\s*/,'点击：').replace('按住 E 蓄力，松开','按住蓄力，松开'):cur.t.replace(/^(Hold )?E: (.)/,(m,h,c)=>h?'Hold: '+c:'Tap: '+c).replace('Hold E, then','Hold, then')):cur.t;el.ub.parentNode.hidden=!cur.hold;el.ub.style.width=(BALL&&BALL.held?BALL.p:curHold/(cur.hold||1))*100+'%'}
- /* active decoy flares glow brightly in both indoors and outdoors */
+ /* active decoy flares & portable lanterns glow brightly in both indoors and outdoors */
  const myLv=LV?LV.key:'';
  for(const f of FLARES){if(f.lv!=myLv)continue;const p=.8+.2*Math.sin(now/45);beacons.push({x:f.x,y:f.y,z:f.z+.18,s:3.8*p,c:[1*p,.28*p,.1*p]});bills.push({x:f.x,y:f.y,z:f.z,s:.28,l:23,a:1})}
+ for(const l of LANTERNS){if(l.lv!=myLv)continue;const p=.88+.12*Math.sin(now/180);beacons.push({x:l.x,y:l.y,z:l.z+.42,s:5.6*p,c:[1*p,.78*p,.32*p]});bills.push({x:l.x,y:l.y,z:l.z,s:.45,l:20,a:1})}
  if(LV){for(const q of LV.items){if(q.l==19)continue;bills.push(q);beacons.push({x:q.x,y:q.y,z:q.z+q.s/2,s:q.s*2.6,c:[.42,.36,.2]})}if(BALL)bills.push({x:BALL.x,y:BALL.y,z:BALL.z-.13,s:.26,l:22,a:1})}
  else{
   for(const k in PLACES){const[x,y,h]=PLACES[k].door;if(Math.hypot(x-me.x,y-me.y)<150)beacons.push({x:x+Math.sin(h)*.5,y:y+Math.cos(h)*.5,z:2.75,s:2.3,c:[.2,.75,.42]})}
   for(const nt of NOTES){if(GOT_NOTES[nt.id])continue;if(Math.hypot(nt.x-me.x,nt.y-me.y)<95)beacons.push({x:nt.x,y:nt.y,z:1.15,s:1.45,c:[.28,.75,.95]})}
+  for(const cr of CRATES){if(GOT_CRATES[cr.id])continue;if(Math.hypot(cr.x-me.x,cr.y-me.y)<100){const cz=Math.max(0,floorAt(cr.x,cr.y,.8));bills.push({x:cr.x,y:cr.y,z:cz,s:.68,l:20,a:1});beacons.push({x:cr.x,y:cr.y,z:cz+.55,s:1.85,c:[.24,.88,.48]})}}
  }
  for(const e of document.querySelectorAll('.nz'))e.hidden=!(S&&LV&&lit()<.5);if(mode!='shift'){if(!el.map.hidden)drawMap();return}$('#b-n').style.width=Math.ceil(S.noise*20)*5+'%';$('#b-n').className=S.noise>.6?'low':'';
  if(LV){bars();return}
@@ -1382,7 +1473,9 @@ function drawMap(){const c=el.map;paper??=makePaper();if(c.width!=paper.width){c
  for(const a of AREA){const x=a.x-X0,y=Y1-a.y,R=6*k,nm=pn(a);q.beginPath();q.arc(x,y,R,0,7);q.lineWidth=2.5*k;q.strokeStyle='#2b2519';q.fillStyle=a.on?'#4f7a45':'#b4381f';q.fill();q.stroke();const w=q.measureText(nm).width,l=x+R*1.8+w>c.width-8;q.textAlign=l?'right':'left';const X=l?x-R*1.8:x+R*1.8;q.lineWidth=4*k;q.strokeStyle='#d2c59d';q.lineJoin='round';q.strokeText(nm,X,y);q.fillStyle='#2b2519';q.fillText(nm,X,y)}
  for(const key in PLACES){const d=PLACES[key],done=(IN[key]||{}).done,x=d.door[0]-X0,y=Y1-d.door[1],R=5.5*k,nm=pn(d);if(d.fuse&&done)continue;q.fillStyle=d.fuse?'#d9942b':'#e9e2c8';q.strokeStyle='#2b2519';q.lineWidth=2*k;q.fillRect(x-R,y-R,2*R,2*R);q.strokeRect(x-R,y-R,2*R,2*R);if(/gym|clinic|admin/.test(key)){q.textAlign='left';q.lineWidth=4*k;q.strokeStyle='#d2c59d';const Y=y+(key=='admin'?12*k:0);q.strokeText(nm,x+R*2,Y);q.fillStyle='#2b2519';q.fillText(nm,x+R*2,Y)}}
  for(const nt of NOTES){if(GOT_NOTES[nt.id])continue;const x=nt.x-X0,y=Y1-nt.y,R=4.2*k;q.save();q.translate(x,y);q.rotate(Math.PI/4);q.fillStyle='#3aa8d8';q.strokeStyle='#15120a';q.lineWidth=1.5*k;q.fillRect(-R,-R,2*R,2*R);q.strokeRect(-R,-R,2*R,2*R);q.restore()}
- {const y=c.height-16*k,lx=LANG=='zh'?108*k:150*k,lx2=LANG=='zh'?225*k:285*k;q.textAlign='left';q.fillStyle='#b4381f';q.beginPath();q.arc(18*k,y,5*k,0,7);q.fill();q.fillStyle='#d9942b';q.fillRect(lx,y-5*k,10*k,10*k);q.save();q.translate(lx2+5*k,y);q.rotate(Math.PI/4);q.fillStyle='#3aa8d8';q.fillRect(-4*k,-4*k,8*k,8*k);q.restore();q.fillStyle='#1c1810';q.fillText(tr('配电箱','switch box'),30*k,y);q.fillText(tr('内有保险丝','fuse inside'),lx+17*k,y);q.fillText(tr('值班档案','lore note'),lx2+17*k,y)}
+ for(const cr of CRATES){if(GOT_CRATES[cr.id])continue;const x=cr.x-X0,y=Y1-cr.y,R=4.4*k;q.fillStyle='#38a858';q.strokeStyle='#15120a';q.lineWidth=1.5*k;q.fillRect(x-R,y-R,2*R,2*R);q.strokeRect(x-R,y-R,2*R,2*R)}
+ for(const l of LANTERNS){if(l.lv)continue;const x=l.x-X0,y=Y1-l.y;q.beginPath();q.arc(x,y,6*k,0,7);q.fillStyle='#f0c450';q.strokeStyle='#15120a';q.lineWidth=1.8*k;q.fill();q.stroke()}
+ {const y=c.height-16*k,lx=LANG=='zh'?98*k:140*k,lx2=LANG=='zh'?208*k:268*k,lx3=LANG=='zh'?302*k:378*k;q.textAlign='left';q.fillStyle='#b4381f';q.beginPath();q.arc(16*k,y,5*k,0,7);q.fill();q.fillStyle='#d9942b';q.fillRect(lx,y-5*k,10*k,10*k);q.save();q.translate(lx2+5*k,y);q.rotate(Math.PI/4);q.fillStyle='#3aa8d8';q.fillRect(-4*k,-4*k,8*k,8*k);q.restore();q.fillStyle='#38a858';q.fillRect(lx3,y-5*k,10*k,10*k);q.fillStyle='#1c1810';q.fillText(tr('配电箱','switch box'),28*k,y);q.fillText(tr('内有保险丝','fuse inside'),lx+16*k,y);q.fillText(tr('档案','note'),lx2+16*k,y);q.fillText(tr('补给箱','crate'),lx3+16*k,y)}
  if(QG.lv&&!LV&&QG.goal){const t=trail(700);q.setLineDash([5*k,4*k]);q.lineWidth=2.6*k;q.strokeStyle='#8c2a18';q.beginPath();q.moveTo(me.x-X0,Y1-me.y);t.forEach((p,i)=>{if(i%3==2||i==t.length-1)q.lineTo(p[0]-X0,Y1-p[1])});q.stroke();q.setLineDash([]);q.beginPath();q.arc(QG.goal.mx-X0,Y1-QG.goal.my,11*k,0,7);q.lineWidth=3*k;q.strokeStyle='#8c2a18';q.stroke()}
  if(S&&S.cctv&&!LV&&S.g.st=='hunt'){q.beginPath();q.arc(S.g.x-X0,Y1-S.g.y,8*k,0,7);q.fillStyle='#15120a';q.fill();q.lineWidth=2.5*k;q.strokeStyle='#d8321a';q.stroke()}
  MP.drawMap(q,k);
@@ -1399,7 +1492,7 @@ function applyLang(){document.documentElement.lang=LANG=='zh'?'zh-CN':'en';docum
  const gd=$('#guide').options;gd[0].textContent=tr('完整（含空间标记）','Full, with marker');gd[1].textContent=tr('仅罗盘与任务清单','Compass and tasks');gd[2].textContent=tr('关闭','Off');
  const px=$('#pix').options;px[0].textContent=tr('复古粗像素','Very chunky');px[1].textContent=tr('经典像素','Chunky');px[2].textContent=tr('细腻像素','Finer');
  $('#foot').textContent=tr('夜班故事纯属虚构。地图数据 © OpenStreetMap 贡献者 (ODbL)','The night shift story is fiction. Map data © OpenStreetMap contributors (ODbL)');
- $('#keys').innerHTML=coarse?tr('<dt>左拇指</dt><dd>移动</dd><dt>右拇指</dt><dd>转动视角</dd><dt>按钮</dt><dd>潜行、诱饵、聊天、地图、手电、跳跃；靠近互动点出现互动键。</dd>','<dt>Left thumb</dt><dd>walk</dd><dt>Right thumb</dt><dd>look</dd><dt>Buttons</dt><dd>sneak, flare, chat, map, torch, jump. A Hold button appears at switch boxes.</dd>'):tr('<dt>W A S D</dt><dd>移动</dd><dt>鼠标</dt><dd>视角，左键互动</dd><dt>Shift / C</dt><dd>奔跑 / 潜行静音</dd><dt>Space</dt><dd>跳跃</dd><dt>E / Q</dt><dd>互动 / 投掷诱饵</dd><dt>F / Tab</dt><dd>手电 / 校园地图</dd><dt>Enter / V</dt><dd>联机聊天 / 发信号</dd><dt>H / N / G</dt><dd>提示 / 换目标 / 指引</dd><dt>R / M / Esc</dt><dd>回北门 / 静音 / 菜单</dd>','<dt>W A S D</dt><dd>walk</dd><dt>Mouse</dt><dd>look, click to use</dd><dt>Shift / C</dt><dd>run / crouch stealth</dd><dt>Space</dt><dd>jump</dd><dt>E / Q</dt><dd>use / decoy flare</dd><dt>F / Tab</dt><dd>torch / paper map</dd><dt>Enter / V</dt><dd>chat / team ping</dd><dt>H / N / G</dt><dd>hint / goal / guide</dd><dt>R / M / Esc</dt><dd>gate / mute / pause</dd>');
+ $('#keys').innerHTML=coarse?tr('<dt>左拇指</dt><dd>移动</dd><dt>右拇指</dt><dd>转动视角</dd><dt>按钮</dt><dd>底部快捷栏点击使用道具，顶部切换地图/手电/聊天。</dd>','<dt>Left thumb</dt><dd>walk</dd><dt>Right thumb</dt><dd>look</dd><dt>Buttons</dt><dd>tap bottom gear bar for items, top bar for map/torch/chat.</dd>'):tr('<dt>W A S D</dt><dd>移动</dd><dt>鼠标</dt><dd>视角，左键互动</dd><dt>Shift / C</dt><dd>奔跑 / 潜行静音</dd><dt>Space</dt><dd>跳跃</dd><dt>E</dt><dd>互动 / 开门 / 开补给箱</dd><dt>1 2 3 4 / Q</dt><dd>诱饵 / 能量饮 / 闪光 / 应急灯</dd><dt>F / Tab</dt><dd>手电 / 校园地图</dd><dt>Enter / V</dt><dd>联机聊天 / 发信号</dd><dt>H / N / G</dt><dd>提示 / 换目标 / 指引</dd><dt>R / M / Esc</dt><dd>回北门 / 静音 / 菜单</dd>','<dt>W A S D</dt><dd>walk</dd><dt>Mouse</dt><dd>look, click to use</dd><dt>Shift / C</dt><dd>run / crouch stealth</dd><dt>Space</dt><dd>jump</dd><dt>E</dt><dd>use / open / loot crates</dd><dt>1 2 3 4 / Q</dt><dd>flare / drink / flash / lantern</dd><dt>F / Tab</dt><dd>torch / paper map</dd><dt>Enter / V</dt><dd>chat / team ping</dd><dt>H / N / G</dt><dd>hint / goal / guide</dd><dt>R / M / Esc</dt><dd>gate / mute / pause</dd>');
  const oldId=QG.goal&&QG.goal.id;QG.key='';cmpKey='';if(LAND&&!LV){plan();if(oldId){const idx=QG.list.findIndex(x=>x.id==oldId);if(idx>=0){QG.pick=idx;aim()}}}
  menu();if(begun&&!over){hud();if(!playing)$('#hud').hidden=true}if(!el.map.hidden&&paper)drawMap()}
 function setLang(v){LANG=v=='en'?'en':'zh';try{localStorage.setItem('shunde-lang',LANG)}catch{}applyLang()}
@@ -1456,6 +1549,7 @@ touchAction('#t-map',mapKey);
 touchAction('#t-torch',torchKey);
 touchAction('#t-crouch',()=>{me.crouch=!me.crouch;hud()});
 touchAction('#t-flare',flareKey);
+for(let i=1;i<=4;i++)touchAction('#g-'+i,()=>useSlot(i));
 touchAction('#t-use',()=>{useKey=usePress=true});
 for(const k of['pointerup','pointercancel','pointerleave'])$('#t-use').addEventListener(k,()=>{useKey=false});
 $('#t-menu').addEventListener('pointerdown',e=>{e.preventDefault();pause()});
@@ -1467,7 +1561,7 @@ document.addEventListener('mousemove',e=>{if(playing&&lock&&!PANEL&&!trans&&!MP.
 cv.addEventListener('pointerdown',e=>{if(!playing||PANEL||trans||MP.chatOpen)return;if(e.pointerType=='mouse'){if(e.button!==0)return;if(lock&&!PANEL)useKey=usePress=true;if(!lock){drag=1;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}return}cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,mv:e.clientX<innerWidth*.45})});
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(drag&&!lock&&playing&&!PANEL&&!trans&&!MP.chatOpen)look(e.movementX,e.movementY,2);return}const t=touches.get(e.pointerId);if(!t||PANEL||trans||MP.chatOpen)return;if(t.mv){stick.x=clamp((e.clientX-t.ox)/60,-1,1);stick.y=clamp((e.clientY-t.oy)/60,-1,1)}else look(e.clientX-t.x,e.clientY-t.y,2.6);t.x=e.clientX;t.y=e.clientY});
 for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointerType=='mouse'&&lock)useKey=false;drag=null;const t=touches.get(e.pointerId);if(t&&t.mv)stick.x=stick.y=0;touches.delete(e.pointerId)});
-addEventListener('keydown',e=>{if(!playing)return;if(MP.chatOpen){if(e.code=='Escape'){e.preventDefault();MP.closeChat()}return}if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if((e.code=='Enter'||e.code=='NumpadEnter'||e.key=='Enter'||e.code=='KeyT')&&MP.on&&!PANEL&&!trans){e.preventDefault();if(!e.repeat)MP.openChat();return}if((e.code=='KeyC'||e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&!PANEL&&!trans){e.preventDefault();me.crouch=!me.crouch;hud();return}if(e.code=='KeyQ'&&!e.repeat){flareKey();return}if(e.code=='KeyV'&&!e.repeat&&MP.on){MP.sendPing();return}if(e.code=='KeyR'&&!e.repeat&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'&&!e.repeat)useKey=usePress=true;if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){if(!e.repeat)keys.add(e.code);e.preventDefault()}});
+addEventListener('keydown',e=>{if(!playing)return;if(MP.chatOpen){if(e.code=='Escape'){e.preventDefault();MP.closeChat()}return}if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if((e.code=='Enter'||e.code=='NumpadEnter'||e.key=='Enter'||e.code=='KeyT')&&MP.on&&!PANEL&&!trans){e.preventDefault();if(!e.repeat)MP.openChat();return}if((e.code=='KeyC'||e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&!PANEL&&!trans){e.preventDefault();me.crouch=!me.crouch;hud();return}if(e.code=='KeyQ'&&!e.repeat){flareKey();return}if(/^Digit[1-4]$/.test(e.code)&&!e.repeat){useSlot(+e.code[5]);return}if(e.code=='KeyV'&&!e.repeat&&MP.on){MP.sendPing();return}if(e.code=='KeyR'&&!e.repeat&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'&&!e.repeat)useKey=usePress=true;if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){if(!e.repeat)keys.add(e.code);e.preventDefault()}});
 addEventListener('keyup',e=>{keys.delete(e.code);if(e.code=='KeyE')useKey=false});
 addEventListener('blur',clearPlayerInput);
 document.addEventListener('visibilitychange',()=>{
