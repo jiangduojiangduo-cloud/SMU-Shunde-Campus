@@ -61,7 +61,7 @@ dt{color:#c9a55c}dd{margin:0}
 .opt span{width:128px;flex:none}
 .opt select{background:#2a2d2a;border:1px solid #5a5b50;padding:3px 6px}
 .opt-sel{display:flex;gap:8px;flex-wrap:wrap}
-#shift-stat{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;font-size:12.5px;color:#d6d2c0}
+#shift-stat{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:4px;font-size:12.5px;color:#d6d2c0;max-width:290px}
 .st-tag{padding:1px 6px;background:#0f1110b8;border:1px solid #5a5b50}.st-tag.warn{border-color:#d84228;color:#ff9e8a}.st-tag.on{border-color:#4fd17b;color:#b8f5cb}.st-tag.boost{border-color:#e0b04a;color:#ffe69b}
 small{display:block;margin-top:16px;font-size:12px;color:#a19e8f}
 input[type=range]{accent-color:#b0812f;width:170px}
@@ -80,7 +80,7 @@ body.touch #compass{top:8px;max-width:38vw}#hud:has(#msg:not(:empty)) #tip{botto
 .bar{height:10px;border:1px solid #8b8873;background:#0f1110b0;padding:1px}.bar i{display:block;height:100%;background:#c9a55c}.bar i.low{background:#b4482f}
 #msg{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(560px,86vw);text-align:center;padding:8px 14px;background:#0f1110c0}
 #use{position:absolute;left:50%;top:56%;transform:translateX(-50%);text-align:center;padding:8px 14px;background:#0f1110c0}#use .bar{width:180px;margin:6px auto 0}
-#hud:has(#map:not([hidden])) #msg{bottom:12px;z-index:1}
+#hud:has(#map:not([hidden])) #msg{bottom:12px;z-index:1}#hud:has(#map:not([hidden])) #tip{display:none}
 #map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,calc(72vh * 1.21));height:auto;z-index:1;image-rendering:auto;border:3px solid #2b2519}
 #map[hidden]{display:none}
 #fade{position:fixed;inset:0;background:#050606;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}
@@ -430,7 +430,7 @@ const NOTES=[
  {id:'n0',x:193.5,y:447.5,rew:'flare',zh:'档案 1/6【北门门岗】：「今晚九点总闸跳闸前，监控拍到有人从影壁墙后走了出来，但校门根本没开过。」（获得 1 枚声光诱饵）',en:'Note 1/6 [North Gate]: "Right before the 9 PM blackout, CCTV caught someone stepping out from behind the screen wall—though the gate never opened." (+1 Flare)'},
  {id:'n1',x:175.5,y:383.2,rew:'batt',zh:'档案 2/6【影壁墙南】：「老值班员留话：电网波动时路灯会闪，安全范围会骤减，蹲下潜行（C）能让它听不见脚步。」（手电充满电）',en:'Note 2/6 [Screen Wall]: "Old caretaker note: During grid surges the lamps flicker and shrink. Crouch (C) to silence your steps." (Torch recharged)'},
  {id:'n2',x:175.5,y:111.5,rew:'boost',zh:'档案 3/6【升旗广场】：「配电箱的备用发电机最多撑到凌晨两点。喝下这罐冰镇功能饮料，提速冲刺吧！」（30 秒肾上腺素加速）',en:'Note 3/6 [Flag Square]: "The backup generator dies at 02:00 AM. Drink this cold energy can and sprint!" (30s Adrenaline Boost)'},
- {id:'n3',x:88.0,y:-15.0,rew:'flare',zh:'档案 4/6【虹桥北头】：「景湖起雾时它跑得更快。按 Q 扔出一枚声光诱饵，能把它引开十几秒。」（获得 1 枚声光诱饵）',en:'Note 4/6 [Hongqiao Bridge]: "It moves faster when fog rises off Jinghu Lake. Press Q to toss a flare and lure it away." (+1 Flare)'},
+ {id:'n3',x:33.3,y:55.6,rew:'flare',zh:'档案 4/6【虹桥北头】：「景湖起雾时它跑得更快。按 Q 扔出一枚声光诱饵，能把它引开十几秒。」（获得 1 枚声光诱饵）',en:'Note 4/6 [Hongqiao Bridge]: "It moves faster when fog rises off Jinghu Lake. Press Q to toss a flare and lure it away." (+1 Flare)'},
  {id:'n4',x:176.0,y:-170.5,rew:'batt',zh:'档案 5/6【誓言碑广场】：「门诊部药柜藏着急救包，行政楼保安室能开全校监控。高难度下千万别忘了它们。」（手电充满电）',en:'Note 5/6 [Oath Plaza]: "First aid is locked in the Clinic; security cameras live in Admin. Do not skip them on Hard or Nightmare." (Torch recharged)'},
  {id:'n5',x:-268.0,y:21.5,rew:'boost',zh:'档案 6/6【如意坊骑楼】：「如果听见远处低沉电流声，说明电网波动要来了。手电和诱饵是今晚最好的朋友。」（30 秒肾上腺素加速）',en:'Note 6/6 [Ruyi Fang]: "A low electrical hum warns of a grid surge. Your torch and flares are your best friends tonight." (30s Adrenaline Boost)'}
 ];
@@ -458,10 +458,19 @@ function activeFlare(lv,x,y,maxR){
  return b;
 }
 function stepFlares(dt){
+ const myLv=LV?LV.key:'';
  for(let i=FLARES.length-1;i>=0;i--){
   const f=FLARES[i];f.t-=dt;if(f.t<=0){FLARES.splice(i,1);continue}
   if(Math.abs(f.vx)+Math.abs(f.vy)+Math.abs(f.vz)>.05){
-   f.vz-=12*dt;const nx=f.x+f.vx*dt,ny=f.y+f.vy*dt,nz=f.z+f.vz*dt;
+   f._F=null;f.vz-=12*dt;let nx=f.x+f.vx*dt,ny=f.y+f.vy*dt,nz=f.z+f.vz*dt;
+   if(f.lv==myLv){
+    for(const s of walls[cell(nx,ny)]||[]){
+     if(nz<s[4]-.1||nz>s[5]+.1)continue;
+     const dx=s[2]-s[0],dy=s[3]-s[1],t=clamp(((nx-s[0])*dx+(ny-s[1])*dy)/(dx*dx+dy*dy+1e-9),0,1),ex=nx-s[0]-dx*t,ey=ny-s[1]-dy*t,d=Math.hypot(ex,ey);
+     if(d<.16&&d>1e-6){const nX=ex/d,nY=ey/d,vn=f.vx*nX+f.vy*nY;nx+=nX*(.16-d);ny+=nY*(.16-d);if(vn<0){f.vx-=1.4*vn*nX;f.vy-=1.4*vn*nY;fx('bounce',.15)}}
+    }
+    if(LV&&LV.L&&LV.L.bx){const b=LV.L.bx;nx=clamp(nx,b[0]+.2,b[2]-.2);ny=clamp(ny,b[1]+.2,b[3]-.2)}
+   }
    const fl=f.lv?0:Math.max(0,floorAt(nx,ny,f.z+.6));
    f.x=nx;f.y=ny;f.z=nz;
    if(f.z<=fl+.08){f.z=fl+.08;if(f.vz<-1.2){f.vz*=-.35;f.vx*=.55;f.vy*=.55;fx('bounce',.18)}else{f.vz=0;f.vx*=.7;f.vy*=.7}}
@@ -484,7 +493,7 @@ function startShift(){if(LV)restoreOutside();IN={};FLARES.length=0;for(const k i
  else say(tr('六个配电箱需要手动合闸，每个配电箱都要先从建筑内找到备用保险丝。','Six switch boxes have to be turned on by hand. Each one needs a fuse from inside a building.'),5600);
  say(tr('新技能：按 C 蹲下潜行消除脚步声，按 Q 投掷声光诱饵引开黑影。','Tactics: press C to crouch silently, and Q to toss a decoy flare.'),5600);
  Object.assign(QG,{key:'',goal:null,step:'',hintT:0});RIG.on=false;lastHudSec=-1;hud()}
-function startWalk(){Object.assign(QG,{key:'',goal:null,step:'',tour:{}});RIG.on=RIG2.on=false;if(LV)restoreOutside();IN={};FLARES.length=0;trans=null;MSG.q.length=0;MSG.end=0;mode='walk';S=null;over=null;for(const a of AREA){a.on=true;a.pw=a.p0=1}env.night=0;env.torch=0;bills.length=beacons.length=0;$('#hud').hidden=true;$('#t-use').hidden=true;$('#t-flare').hidden=true;el.map.hidden=true;el.msg.textContent='';$('#fade').classList.remove('on');if(snd)snd.dread(0,0)}
+function startWalk(){Object.assign(QG,{key:'',goal:null,step:'',tour:{}});RIG.on=RIG2.on=false;if(LV)restoreOutside();IN={};FLARES.length=0;for(const k in GOT_NOTES)delete GOT_NOTES[k];trans=null;MSG.q.length=0;MSG.end=0;mode='walk';S=null;over=null;for(const a of AREA){a.on=true;a.pw=a.p0=1}env.night=0;env.torch=0;bills.length=beacons.length=0;$('#hud').hidden=true;$('#t-use').hidden=true;$('#t-flare').hidden=true;el.map.hidden=true;el.msg.textContent='';$('#fade').classList.remove('on');if(snd)snd.dread(0,0)}
 function torchKey(){if(mode!='shift'||S.win||S.fade)return;if(!S.torch&&S.batt<=0){say(tr('手电没电了。去配电箱合闸或捡起电池可充满电。','The torch is flat. A switch box or a battery will charge it.'),3000);return}S.torch=!S.torch;fx('click')}
 function mapKey(){if(S&&(S.win||S.fade))return;el.map.hidden=!el.map.hidden;if(!el.map.hidden)drawMap()}
 function hud(){$('#hud').hidden=false;$('#hud').className=mode=='shift'?'':'walk';const h=questHTML();if(el.goal.innerHTML!=h)el.goal.innerHTML=h}
@@ -513,7 +522,7 @@ function ghost(dt){const g=S.g,df=curDiff(),LR=effLampR(),d=Math.hypot(g.x-me.x,
  if(lured&&td<1.6){g.wait+=dt;return}
  const p={x:nx,y:ny,z:Math.max(0,floorAt(nx,ny,1))},ox=g.x,oy=g.y;push(p);g.x=p.x;g.y=p.y;if(Math.hypot(g.x-ox,g.y-oy)<v*dt*.35){g.stuck+=dt;if(g.stuck>2.5){g.st='flee';g.a=Math.min(g.a,.5);return}}if(d>78||g.born>52)g.st='flee';
  if(d<1.25&&!lamp&&!S.fade&&Math.abs(me.z-p.z)<2)caught()}
-function caught(){S.caught++;S.lives--;S.fade=3.1;S.torch=false;me.crouch=false;{const g=S.g,q=Math.atan2(g.x-me.x,g.y-me.y);S.grab={t:0,x0:RIG.on?RIG.x:g.x,y0:RIG.on?RIG.y:g.y,x:me.x+Math.sin(q)*.95,y:me.y+Math.cos(q)*.95}}curHold=0;closePanel();if(BALL)BALL.held=false;el.map.hidden=true;fx('caught');if(MP.on)MP.sendCaught();ghostAway(30*curDiff().resp);keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;useKey=false}
+function caught(){S.caught++;S.lives--;S.fade=3.1;S.torch=false;me.crouch=false;{const g=S.g,q=Math.atan2(g.x-me.x,g.y-me.y);S.grab={t:0,x0:RIG.on?RIG.x:g.x,y0:RIG.on?RIG.y:g.y,x:me.x+Math.sin(q)*.95,y:me.y+Math.cos(q)*.95}}curHold=0;closePanel();if(BALL)BALL.held=false;el.map.hidden=true;fx('caught');if(MP.on)MP.sendCaught();ghostAway(30*curDiff().resp);clearPlayerInput()}
 function wake(){S.grab=null;S.dark=0;RIG.on=false;if(LV)restoreOutside();let b=null,m=1e9;for(let i=0;i<lampArea.length;i++)if(AREA[lampArea[i]].pw>.5){const x=D.lamp[i*3],y=D.lamp[i*3+1],d=Math.hypot(x-me.x,y-me.y);if(d<m)for(let a=0;a<12;a++){const X=x+Math.sin(a/6*Math.PI)*2,Y=y+Math.cos(a/6*Math.PI)*2;if(clearSpot(X,Y)&&LAND[landId(X,Y)]){m=d;b=[X,Y];break}}}
  if(b)Object.assign(me,{x:b[0],y:b[1],z:Math.max(0,floorAt(b[0],b[1],.6)),vx:0,vy:0,vz:0,ground:true,p:0,crouch:false});else reset();me.ez=me.z+EYE;for(const k in was)was[k]=me[k];S.batt=Math.max(S.batt,.5);S.breath=1;S.winded=false;$('#fade').classList.remove('on');ghostAway(24*curDiff().resp);MSG.q.length=0;MSG.end=0;say(S.lives==1?tr('你在路灯下醒来。只剩最后一次机会了。','You wake under a lamp. One chance left.'):tr('你在路灯下醒来，完全不记得自己是怎么走过来的。','You wake under a lamp, with no memory of walking here.'));hud()}
 /* ground that can be walked to from the gate, so nobody wakes up on an island */
@@ -557,7 +566,12 @@ function bars(){el.bt.style.width=Math.ceil(S.batt*20)*5+'%';el.bt.className=S.b
 /* paper map, drawn once from the model */
 let paper;function makePaper(){const w=X1-X0,h=Y1-Y0,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),P=D.pos,I=D.idx,N=D.nor,cls={water:0,pool:0,path:1,pave:1,stone:1,road:2,track:3,court_g:3,court_b:3},ink=['#8ea19b','#c0b085','#a3936c','#bba173','#5a4c38'],B=ink.map(()=>[new Path2D()]),cntB=ink.map(()=>0);q.fillStyle='#d2c59d';q.fillRect(0,0,w,h);
  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],d=I[t+2];if(N[a*4+2]<40)continue;const z=P[a*3+2],nm=META.names[N[a*4+3]];let k=cls[nm];if(z>3)k=/slate|gold|flat|ridge|white|trim/.test(nm)?4:-1;if(k===undefined||k<0)continue;const A2=Math.abs((P[b*3]-P[a*3])*(P[d*3+1]-P[a*3+1])-(P[d*3]-P[a*3])*(P[b*3+1]-P[a*3+1]));if(A2<(k==4?3:.8))continue;if(++cntB[k]%150==0)B[k].push(new Path2D());const p=B[k][B[k].length-1];p.moveTo(P[a*3]-X0,Y1-P[a*3+1]);p.lineTo(P[b*3]-X0,Y1-P[b*3+1]);p.lineTo(P[d*3]-X0,Y1-P[d*3+1]);p.closePath()}
- B.forEach((l,i)=>{q.fillStyle=q.strokeStyle=ink[i];q.lineWidth=.6;for(const p of l){q.fill(p,'nonzero');q.stroke(p)}});q.strokeStyle='#8d7e5a';q.globalAlpha=.35;for(const f of[1/3,2/3]){q.beginPath();q.moveTo(w*f,0);q.lineTo(w*f,h);q.stroke()}return c}
+ B.forEach((l,i)=>{q.fillStyle=q.strokeStyle=ink[i];q.lineWidth=.6;for(const p of l){q.fill(p,'nonzero');q.stroke(p)}});
+ if(META.perimeter){
+  q.beginPath();for(const [x,y] of META.perimeter)q.lineTo(x-X0,Y1-y);
+  q.closePath();q.strokeStyle='#764837';q.lineWidth=3;q.lineJoin='round';q.stroke()
+ }
+ q.strokeStyle='#8d7e5a';q.globalAlpha=.35;for(const f of[1/3,2/3]){q.beginPath();q.moveTo(w*f,0);q.lineTo(w*f,h);q.stroke()}return c}
 function drawMap(){const c=el.map;paper??=makePaper();if(c.width!=paper.width){c.width=paper.width;c.height=paper.height}const q=c.getContext('2d'),k=paper.width/(c.clientWidth||800);q.drawImage(paper,0,0);q.font=`bold ${13*k}px "SimHei","Microsoft YaHei","Noto Sans SC","Lucida Console",Consolas,monospace`;q.textBaseline='middle';
  for(const a of AREA){const x=a.x-X0,y=Y1-a.y,R=6*k,nm=pn(a);q.beginPath();q.arc(x,y,R,0,7);q.lineWidth=2.5*k;q.strokeStyle='#2b2519';q.fillStyle=a.on?'#4f7a45':'#b4381f';q.fill();q.stroke();const w=q.measureText(nm).width,l=x+R*1.8+w>c.width-8;q.textAlign=l?'right':'left';const X=l?x-R*1.8:x+R*1.8;q.lineWidth=4*k;q.strokeStyle='#d2c59d';q.lineJoin='round';q.strokeText(nm,X,y);q.fillStyle='#2b2519';q.fillText(nm,X,y)}
  for(const key in PLACES){const d=PLACES[key],done=(IN[key]||{}).done,x=d.door[0]-X0,y=Y1-d.door[1],R=5.5*k,nm=pn(d);if(d.fuse&&done)continue;q.fillStyle=d.fuse?'#d9942b':'#e9e2c8';q.strokeStyle='#2b2519';q.lineWidth=2*k;q.fillRect(x-R,y-R,2*R,2*R);q.strokeRect(x-R,y-R,2*R,2*R);if(/gym|clinic|admin/.test(key)){q.textAlign='left';q.lineWidth=4*k;q.strokeStyle='#d2c59d';const Y=y+(key=='admin'?12*k:0);q.strokeText(nm,x+R*2,Y);q.fillStyle='#2b2519';q.fillText(nm,x+R*2,Y)}}
@@ -618,23 +632,45 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
 /* ================= input ================= */
 let lock=false,drag=null,touchJump=false;const touches=new Map(),coarse=matchMedia('(pointer:coarse)').matches;
 if(coarse)document.body.classList.add('touch');
+function clearPlayerInput(){
+ keys.clear();touches.clear();stick.x=stick.y=0;drag=null;touchJump=false;
+ useKey=usePress=false;curHold=0;
+ // An interruption cancels a charged throw. Only a deliberate release should shoot.
+ if(BALL&&BALL.held){BALL.ch=false;BALL.p=0}
+}
 function play(){playing=true;hud();acc=0;for(const k in was)was[k]=me[k];soundOn();$('#menu').hidden=true;$('#touch').hidden=!coarse;$('#t-reset').hidden=mode=='shift';$('#t-torch').hidden=mode!='shift';$('#t-flare').hidden=mode!='shift';if(mode!='shift')$('#t-use').hidden=true;cv.focus();if(!coarse){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}}
-function pause(){playing=false;closePanel();MP.closeChat();soundOff();keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;$('#touch').hidden=true;$('#t-use').hidden=true;useKey=false;$('#hud').hidden=true;$('#where').classList.remove('on');$('#menu').hidden=false;menu();$('#go').focus()}
+function pause(){playing=false;closePanel();MP.closeChat();soundOff();clearPlayerInput();$('#touch').hidden=true;$('#t-use').hidden=true;$('#hud').hidden=true;$('#where').classList.remove('on');$('#menu').hidden=false;menu();$('#go').focus()}
 const look=(dx,dy,k=1)=>{const s=.0021*$('#sens').value*k;me.h+=dx*s;me.p=clamp(me.p-dy*s,-1.5,1.5)};
 $('#lang').addEventListener('change',()=>setLang($('#lang').value));$('#diff').addEventListener('change',()=>{DIFF_ID=+$('#diff').value;try{localStorage.setItem('shunde-diff',DIFF_ID)}catch{}});$('#guide').value=QG.lv;$('#guide').addEventListener('change',()=>setGuide(+$('#guide').value,true));$('#go').onclick=mainButton;$('#go2').onclick=secondButton;
 $('#vol').addEventListener('input',()=>{if(+$('#vol').value>0)muted=false;if(ac&&playing)soundOn()});
-$('#t-map').addEventListener('pointerdown',e=>{e.preventDefault();mapKey()});$('#t-torch').addEventListener('pointerdown',e=>{e.preventDefault();torchKey()});$('#t-crouch').addEventListener('pointerdown',e=>{e.preventDefault();me.crouch=!me.crouch;hud()});$('#t-flare').addEventListener('pointerdown',e=>{e.preventDefault();flareKey()});$('#t-use').addEventListener('pointerdown',e=>{e.preventDefault();useKey=usePress=true});for(const k of['pointerup','pointercancel','pointerleave'])$('#t-use').addEventListener(k,()=>{useKey=false});
+function touchAction(id,action){
+ $(id).addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&!MP.chatOpen&&!PANEL)action()})
+}
+touchAction('#t-map',mapKey);
+touchAction('#t-torch',torchKey);
+touchAction('#t-crouch',()=>{me.crouch=!me.crouch;hud()});
+touchAction('#t-flare',flareKey);
+touchAction('#t-use',()=>{useKey=usePress=true});
+for(const k of['pointerup','pointercancel','pointerleave'])$('#t-use').addEventListener(k,()=>{useKey=false});
 $('#t-menu').addEventListener('pointerdown',e=>{e.preventDefault();pause()});
-$('#t-reset').addEventListener('pointerdown',e=>{e.preventDefault();if(trans)return;if(LV)restoreOutside();reset()});
-$('#t-jump').addEventListener('pointerdown',e=>{e.preventDefault();touchJump=true});
+touchAction('#t-reset',()=>{if(trans)return;if(LV)restoreOutside();reset()});
+touchAction('#t-jump',()=>{touchJump=true});
 for(const k of['pointerup','pointercancel','pointerleave'])$('#t-jump').addEventListener(k,()=>{touchJump=false});
 document.addEventListener('pointerlockchange',()=>{const was=lock;lock=document.pointerLockElement==cv;if(was&&!lock&&playing&&!MP.chatOpen)pause()});
 document.addEventListener('mousemove',e=>{if(playing&&lock&&!PANEL&&!trans&&!MP.chatOpen)look(e.movementX,e.movementY)});
 cv.addEventListener('pointerdown',e=>{if(!playing||PANEL||trans||MP.chatOpen)return;if(e.pointerType=='mouse'){if(e.button!==0)return;if(lock&&!PANEL)useKey=usePress=true;if(!lock){drag=1;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch{}}return}cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,mv:e.clientX<innerWidth*.45})});
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){if(drag&&!lock&&playing&&!PANEL&&!trans&&!MP.chatOpen)look(e.movementX,e.movementY,2);return}const t=touches.get(e.pointerId);if(!t||PANEL||trans||MP.chatOpen)return;if(t.mv){stick.x=clamp((e.clientX-t.ox)/60,-1,1);stick.y=clamp((e.clientY-t.oy)/60,-1,1)}else look(e.clientX-t.x,e.clientY-t.y,2.6);t.x=e.clientX;t.y=e.clientY});
 for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointerType=='mouse'&&lock)useKey=false;drag=null;const t=touches.get(e.pointerId);if(t&&t.mv)stick.x=stick.y=0;touches.delete(e.pointerId)});
-addEventListener('keydown',e=>{if(!playing)return;if(MP.chatOpen){if(e.code=='Escape'){e.preventDefault();MP.closeChat()}return}if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if((e.code=='Enter'||e.code=='NumpadEnter'||e.key=='Enter'||e.code=='KeyT')&&MP.on&&!PANEL&&!trans){e.preventDefault();if(!e.repeat)MP.openChat();return}if((e.code=='KeyC'||e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&!PANEL&&!trans){e.preventDefault();me.crouch=!me.crouch;hud();return}if(e.code=='KeyQ'&&!e.repeat){flareKey();return}if(e.code=='KeyV'&&!e.repeat&&MP.on){MP.sendPing();return}if(e.code=='KeyR'&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'){useKey=true;if(!e.repeat)usePress=true}if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){keys.add(e.code);e.preventDefault()}});
-addEventListener('keyup',e=>{keys.delete(e.code);if(e.code=='KeyE')useKey=false});addEventListener('blur',()=>{keys.clear();useKey=false;touchJump=false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!MP.on){if(document.pointerLockElement)document.exitPointerLock();pause()}});cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(!playing)return;if(MP.chatOpen){if(e.code=='Escape'){e.preventDefault();MP.closeChat()}return}if(e.code=='Escape'){pause();return}if(PANEL&&e.code!='KeyE'&&e.code!='Tab'){e.preventDefault();if(!e.repeat)panelKey(e.code);return}if((e.code=='Enter'||e.code=='NumpadEnter'||e.key=='Enter'||e.code=='KeyT')&&MP.on&&!PANEL&&!trans){e.preventDefault();if(!e.repeat)MP.openChat();return}if((e.code=='KeyC'||e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&!PANEL&&!trans){e.preventDefault();me.crouch=!me.crouch;hud();return}if(e.code=='KeyQ'&&!e.repeat){flareKey();return}if(e.code=='KeyV'&&!e.repeat&&MP.on){MP.sendPing();return}if(e.code=='KeyR'&&!e.repeat&&mode=='walk'&&!trans){if(LV)restoreOutside();reset()}if(e.code=='KeyE'&&!e.repeat)useKey=usePress=true;if(!e.repeat){if(e.code=='KeyH')giveHint();if(e.code=='KeyN')nextGoal();if(e.code=='KeyG')setGuide((QG.lv+2)%3)}if(e.code=='KeyF'&&!e.repeat)torchKey();if(e.code=='Tab'){e.preventDefault();if(!e.repeat)mapKey()}if(e.code=='KeyM'&&!e.repeat){muted=!muted;soundOn()}if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){if(!e.repeat)keys.add(e.code);e.preventDefault()}});
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.code=='KeyE')useKey=false});
+addEventListener('blur',clearPlayerInput);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden||!playing)return;
+ if(MP.on){clearPlayerInput();return}
+ if(document.pointerLockElement)document.exitPointerLock();
+ pause()
+});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 MP.init();applyLang();
 /* ================= start ================= */
 (async()=>{try{const s=atob($('#data').textContent.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);$('#data').remove();

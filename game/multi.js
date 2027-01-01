@@ -287,8 +287,8 @@ const MP={
   clearTimeout(this._ct);this._ct=setTimeout(()=>{if(!this.chatOpen)$('#chat').classList.remove('active')},9000);
  },
  openChat(){
-  if(!this.on||PANEL||trans)return;
-  this.chatOpen=true;keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;useKey=false;
+  if(!this.on||this.chatOpen||PANEL||trans)return;
+  this.chatOpen=true;clearPlayerInput();
   if(document.pointerLockElement)document.exitPointerLock();
   $('#chat-form').hidden=false;$('#chat').classList.add('active');
   const inp=$('#chat-in');inp.value='';inp.placeholder=tr('输入消息，按 Enter 发送，Esc 取消…','Type message, Enter to send, Esc to cancel...');
@@ -330,7 +330,7 @@ const MP={
    p.rig.x=p.x;p.rig.y=p.y;p.rig.z=p.z;p.rig.h=p.h;p.rig.pitch=p.p;
    p.rig.update(dt,p.sp,p.torch,p.cr);
    /* peer flashlight glow beacon when in same space */
-   if(p.lv==myLv&&p.torch){
+   if(playing&&p.lv==myLv&&p.torch){
     const fx2=p.x+Math.sin(p.h)*.5,fy2=p.y+Math.cos(p.h)*.5;
     beacons.push({x:fx2,y:fy2,z:p.z+(p.cr?.95:1.35),s:2.1,c:[.95,.85,.55]});
    }
@@ -338,7 +338,7 @@ const MP={
   /* active team pings glow in 3D space */
   for(let i=this.pings.length-1;i>=0;i--){
    const pg=this.pings[i];if(now>pg.t){this.pings.splice(i,1);continue}
-   if(pg.lv==myLv){const pu=.75+.25*Math.sin(now/120);beacons.push({x:pg.x,y:pg.y,z:pg.z+.5,s:3.5*pu,c:[.35*pu,.75*pu,1*pu]})}
+   if(playing&&pg.lv==myLv){const pu=.75+.25*Math.sin(now/120);beacons.push({x:pg.x,y:pg.y,z:pg.z+.5,s:3.5*pu,c:[.35*pu,.75*pu,1*pu]})}
   }
   if(removed)this.refreshUI();
  },

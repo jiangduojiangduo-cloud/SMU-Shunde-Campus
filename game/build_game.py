@@ -51,9 +51,7 @@ stairs(mb, 176, 8-27, 8-18.6, 5.6, 3.3); stairs(mb, 8, -53-16.2, -53-11.3, 4, 2.
 import bmesh
 o = bpy.data.objects['圆殿 Round hall']; bm = bmesh.new(); bm.from_mesh(o.data); wi = [i for i, m in enumerate(o.data.materials) if m.name in ('white', 'trim')]
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in wi and abs(f.calc_center_median().x-176) < 2.9 and f.calc_center_median().y < 8-17], context='FACES'); bm.to_mesh(o.data); bm.free()
-fb = WAY[1580045775]                         # ramps on to the long footbridge
-for a, b in ((fb[0], fb[1]), (fb[-1], fb[-2])):
-    d = math.dist(a, b); e = (a[0]-(b[0]-a[0])/d*8, a[1]-(b[1]-a[1])/d*8); strip(mb, [e, a], 5, 0, 'stone', 1, lambda p, a=a: .9 if math.dist(p, a) < 1 else .02)
+fb = WAY[1580045775]
 
 # street lamps
 ROAD = np.zeros(GX.shape, bool)
@@ -159,7 +157,7 @@ def add(k, a):
     blob += b'\0'*(-len(blob) % 4); parts[k] = [len(blob), a.size]; blob += a.tobytes()
 add('pos', P.astype('f4')); add('nor', Q); add('aux', A); add('idx', I.astype('u4')); add('tree', np.array(tr, 'f4')); add('lm', LM); add('lamp', np.array(lamps, 'f4')); add('wire', np.array(wires, 'f4'))
 meta = dict(parts=parts, names=names, mats=[[*(int(G[k][0][i:i+2], 16)/255 for i in (0, 2, 4)), G[k][1], G[k][2]] for k in names], ext=[X0, X1, Y0, Y1], lm=[LM.shape[1], LM.shape[0]],
-            signs=SIGNS, vend=VEND, spots=SPOTS, places=[[z_, e, x, y] for x, y, _, z_, e, _p in LABELS])
+            perimeter=PERIMETER, signs=SIGNS, vend=VEND, spots=SPOTS, places=[[z_, e, x, y] for x, y, _, z_, e, _p in LABELS])
 inc = lambda n: open(os.path.join(ROOT, 'game', n), encoding='utf-8').read()
 h = open(os.path.join(ROOT, 'game', 'game_template.html'), encoding='utf-8').read().replace('/*@INTERIORS@*/', open(os.path.join(ROOT, 'game', 'interiors.js'), encoding='utf-8').read()).replace('/*@OUTDOOR@*/', inc('outdoor.js')).replace('/*@MONSTER@*/', inc('monster.js')).replace('/*@QUEST@*/', inc('quest.js')).replace('/*@MULTI@*/', inc('multi.js')).replace('/*META*/null', json.dumps(meta, ensure_ascii=False)).replace('@@DATA@@', base64.b64encode(zlib.compress(blob, 9)).decode())
 out = os.path.join(ROOT, 'campus_game.html'); open(out, 'w', encoding='utf-8').write(h); print('GAME', round(len(blob)/1e6, 1), 'MB raw ->', round(os.path.getsize(out)/1e6, 1), 'MB html, trees', len(tr))

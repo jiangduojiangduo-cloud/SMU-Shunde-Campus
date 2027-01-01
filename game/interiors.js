@@ -73,7 +73,12 @@ function prowl(dt){const g=S.g,L=LV.L,df=curDiff();if(lit()>.5){if(g.st=='hunt')
  if(S.torch&&vis&&fw>.94){g.burn+=dt;if(g.burn>df.burn*.92){g.st='flee';fx('repel');S.noise=0}return}g.burn=Math.max(0,g.burn-dt*.5);
  const fl=activeFlare(LV.key,g.x,g.y,30);
  let tx=me.x,ty=me.y;
- if(fl&&d>2.2){tx=fl.x;ty=fl.y}
+ if(fl&&d>2.2){
+  if(!fl._F)fl._F=L.field(fl.x,fl.y);
+  const G=L.G,k=G.id(g.x,g.y),F=fl._F,col=k%G.w;
+  if(sight(g.x,g.y,fl.x,fl.y)&&Math.hypot(fl.x-g.x,fl.y-g.y)<2.2){tx=fl.x;ty=fl.y}
+  else{let b=k,m=F[k]<0?1e9:F[k];for(const[q,ok]of[[1,col<G.w-1],[-1,col>0],[G.w,1],[-G.w,1]])if(ok&&F[k+q]>=0&&F[k+q]<m){m=F[k+q];b=k+q}[tx,ty]=G.xy(b)}
+ }
  else{if(!LV.F||LV.ft<=0){LV.ft=.3;LV.F=L.field(me.x,me.y)}if(!(vis&&d<2.2)){const G=L.G,k=G.id(g.x,g.y),F=LV.F,col=k%G.w;let b=k,m=F[k]<0?1e9:F[k];for(const[q,ok]of[[1,col<G.w-1],[-1,col>0],[G.w,1],[-G.w,1]])if(ok&&F[k+q]>=0&&F[k+q]<m){m=F[k+q];b=k+q}[tx,ty]=G.xy(b)}}
  const e=Math.hypot(tx-g.x,ty-g.y)+1e-6,v=(2.5+.22*S.done)*df.spd*(vis&&fw>.8&&!fl?.75:1);if(!(fl&&e<1.1)){g.x+=(tx-g.x)/e*Math.min(e,v*dt);g.y+=(ty-g.y)/e*Math.min(e,v*dt)}if(d<1&&!S.fade)caught();if(g.born>45)g.st='flee'}
 /* ---- one thing to use at a time ---- */
@@ -86,11 +91,13 @@ function choose(){let b=null,m=1e9,A=LV?LV.acts:outActs();for(const a of A){cons
 function world(dt){if(trans){trans.t-=dt;if(trans.t<=0){const f=trans.f;trans=null;f()}usePress=false;cur=null;return}
  if(S&&(S.fade||S.win)){cur=null;usePress=false;return}
  if(LV){LV.t+=dt;if(LV.def.tick)LV.def.tick(dt,LV.st)}if(PANEL){if(PANEL.tick)PANEL.tick(dt);if(usePress&&PANEL)closePanel();usePress=false;cur=null;return}
- if(BALL)ballStep(dt);if(BALL&&BALL.held){cur={t:tr('按住 E 蓄力，松开投篮','Hold E, then let go to throw'),hold:1};usePress=false;return}
+ if(BALL)ballStep(dt);
+ if(MP.chatOpen){cur=null;usePress=false;return}
+ if(BALL&&BALL.held){cur={t:tr('按住 E 蓄力，松开投篮','Hold E, then let go to throw'),hold:1};usePress=false;return}
  const c=choose();if(!c||!cur||c.id!=cur.id)curHold=0;cur=c;
  if(c&&c.go){if(c.hold){if(useKey){if(curHold==0||Math.floor(curHold/.55)!=Math.floor((curHold+dt)/.55))fx(c.snd||'lever');curHold+=dt;if(curHold>=c.hold){curHold=0;useKey=false;c.go()}}else curHold=Math.max(0,curHold-dt*3)}else if(usePress)c.go()}usePress=false}
 /* ---- small panel for locks and machines ---- */
-function openPanel(p){PANEL=p;keys.clear();touches.clear();stick.x=stick.y=0;touchJump=false;useKey=false;const e=$('#panel');e.hidden=false;$('#p-t').textContent=p.title;$('#p-h').textContent=p.hint;const b=$('#p-b');b.innerHTML='';for(const[l,c]of p.keys){const q=document.createElement('button');q.type='button';q.className='tbtn';q.textContent=l;q.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();panelKey(c)});b.append(q)}p.show()}
+function openPanel(p){PANEL=p;clearPlayerInput();const e=$('#panel');e.hidden=false;$('#p-t').textContent=p.title;$('#p-h').textContent=p.hint;const b=$('#p-b');b.innerHTML='';for(const[l,c]of p.keys){const q=document.createElement('button');q.type='button';q.className='tbtn';q.textContent=l;q.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();panelKey(c)});b.append(q)}p.show()}
 function closePanel(){PANEL=null;$('#panel').hidden=true}
 function panelKey(c){const p=PANEL;if(!p)return;if(c=='Close'){closePanel();return}p.key(c);if(PANEL==p)p.show()}
 const showP=t=>{$('#p-d').textContent=t};

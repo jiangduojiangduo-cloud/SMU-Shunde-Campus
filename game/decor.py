@@ -303,17 +303,8 @@ sign('oath_plaque', sx_, sy_+.78, .62, 1.32, .92, 0)
 CLEAR.append((sx_-4.2, sx_+4.2, sy_-4.2, sy_+4.2))
 SPOTS.append(['oath', sx_, sy_-2.6, 'Medical Student Oath: "健康所系，性命相托" — Health entrusted, lives depended upon.'])
 
-# 6. Hongqiao Footbridge white marble balustrades & bridge stele (虹桥白玉栏杆)
-fa, fb_ = fb[0], fb[-1]; fL = math.dist(fa, fb_); fu = ((fb_[0]-fa[0])/fL, (fb_[1]-fa[1])/fL); fn = (-fu[1], fu[0]); fang = math.atan2(fu[1], fu[0])
-for s in (-1, 1):
-    # continuous top & bottom marble rails at edges of the 5m-wide bridge deck (z=0.9)
-    p0 = (fa[0]+fn[0]*s*2.35, fa[1]+fn[1]*s*2.35); p1 = (fb_[0]+fn[0]*s*2.35, fb_[1]+fn[1]*s*2.35)
-    strip(mb, [p0, p1], .16, 1.85, 'white', .14); strip(mb, [p0, p1], .18, 1.05, 'stone', .15)
-    nposts = int(fL/4.5)
-    for k in range(nposts+1):
-        t = k/nposts; px_ = p0[0]+(p1[0]-p0[0])*t; py_ = p0[1]+(p1[1]-p0[1])*t
-        box(mb, (px_, py_), .22, .22, .9, 2.02, 'white', fang)
-        mb.prism(ngon((px_, py_), .14, 6), 2.02, 2.18, 'stone')
+# 6. Hongqiao balustrades are built with the deck in build_campus.py.
+fa = fb[0]
 # Hongqiao bridge stele near the north landing
 bp = find(fa[0]+3.5, fa[1]+5.0, 1.2)
 if bp:

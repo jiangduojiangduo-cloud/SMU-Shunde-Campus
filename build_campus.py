@@ -332,6 +332,134 @@ for i in range(3): r = ngon((-16.5, -94), 12-4*i, 8, math.pi/8); strip(mb, r+r[:
 for y in range(150, 400, 48): patch(ngon((175.5, y), 7, 20), 'leaf2', .12); strip(mb, ngon((175.5, y), 9.5, 24)+[(185, y)], 1.4, .13, 'path')
 mb.obj('Lawns, gardens and squares', '01 Terrain')
 
+# Campus boundary. The western parcel extends beyond the cropped playable terrain.
+PERIMETER = clip_poly(clean(WAY[202121397]), x0=X0+18)
+# The straight southeast survey segment cuts through the elevated highway.
+# Follow the campus side of the curved service road, clear of the carriageway and piers.
+corner = min(range(len(PERIMETER)), key=lambda i: PERIMETER[i][1])
+service_edge = [(x-6, y) for x, y in reversed(WAY[432567456]) if -480 < y < 20]
+PERIMETER[corner:corner+1] = [(service_edge[0][0]-5, PERIMETER[corner][1]), *service_edge]
+PERIMETER.append(PERIMETER[0])
+BLOCK |= near(PERIMETER, 2.2)
+
+def perimeter_wall():
+    wall = MB()
+    for a, b in zip(PERIMETER, PERIMETER[1:]):
+        length = math.dist(a, b)
+        angle = math.atan2(b[1]-a[1], b[0]-a[0])
+        ux, uy = math.cos(angle), math.sin(angle)
+        def point(d):
+            return a[0]+ux*d, a[1]+uy*d
+        def course(start, end, width, bottom, top, material):
+            wall.prism(rect(point((start+end)/2), end-start, width, angle), bottom, top, material)
+        def pillar(d, gate=False):
+            size, height = (1.05, 3.55) if gate else (.69, 2.96)
+            for w, lo, hi, m in ((size+.14, -.2, .66, 'stone'), (size, .66, height, 'brick'),
+                                 (size+.09, height, height+.13, 'white'),
+                                 (size+.21, height+.13, height+.26, 'slate')):
+                course(d-w/2, d+w/2, w, lo, hi, m)
+        # A closed ornamental grille behind the arrival plaza keeps the gate approach open.
+        gate = min(a[1], b[1]) > 490 and min(a[0], b[0]) < 175 < max(a[0], b[0])
+        spans = [(0, length)]
+        if gate:
+            mid = (175.5-a[0])/ux
+            left, right = mid-12, mid+12
+            spans = [(0, left), (right, length)]
+            for d in (left, right):
+                pillar(d, True)
+            for z in (.45, 2.4, 2.76):
+                course(left, right, .18, z, z+.14, 'slate')
+            for i in range(-46, 47):
+                d = mid+i*.25
+                course(d-.04, d+.04, .10, .28, 3.12-.009*abs(i), 'blue')
+        for start, end in spans:
+            bays = math.ceil((end-start)/8)
+            for i in range(bays):
+                d = start+(end-start)*i/bays
+                if not i and start > 0: continue
+                pillar(d)
+            # Split long runs so the collision grid only indexes nearby faces.
+            chunks = math.ceil((end-start)/32)
+            for i in range(chunks):
+                x, y = (start+(end-start)*k/chunks for k in (i, i+1))
+                for w, lo, hi, m in ((.51, -1.5, .58, 'stone'), (.37, .58, 2.45, 'white'),
+                                     (.41, 2.45, 2.62, 'brick'), (.56, 2.62, 2.77, 'slate')):
+                    course(x, y, w, lo, hi, m)
+    wall.obj('Campus boundary · 校园围墙', '02 Roads')
+
+perimeter_wall()
+
+# Bridges share the exact deck cross sections with the parapets, including at bends.
+def campus_bridge(mesh, wid, line, width):
+    road = width > 4
+    boardwalk = wid == 1580069565
+    main, spur = wid == 1580076555, wid == 1580076556
+    width = 5 if wid == 1580045775 else 4.8 if boardwalk else width+1
+    line = clean(line)
+    if len(line) < 2: return
+    if main:
+        # Leave room to turn beside the end rail at the overlook past the spur.
+        a, b = line[-2:]
+        line[-1] = tuple(y+(y-x)/math.dist(a, b) for x, y in zip(a, b))
+    line = densify(line, 2.7)
+    distances = [0.]
+    for a, b in zip(line, line[1:]):
+        distances.append(distances[-1]+math.dist(a, b))
+    total = distances[-1]
+    # Low, level abutments are walkable from either bank. Keep the wetland T junction flat.
+    rise = 0 if main or spur or boardwalk else min(.68 if not road else 1.0, total*.032)
+    heights = {p: (.26 if spur else .28)+rise*math.sin(math.pi*d/total)**2
+               for p, d in zip(line, distances)}
+    edges = strip(mesh, line, width, 0, 'road' if road else 'stone', .43, heights.__getitem__)
+    BLOCK[:] |= near(line, width/2+2.2)
+
+    def rail(points, posts=True):
+        # Sloped beams follow the local deck height, not the distance from the first bank.
+        for a, b in zip(points, points[1:]):
+            dx, dy = b[0]-a[0], b[1]-a[1]
+            length = math.hypot(dx, dy)
+            if length < .05: continue
+            nx, ny = -dy/length, dx/length
+            for w, z, h, material in ((.24, .0, .22, 'trim'), (.11, .56, .14, 'white'),
+                                       (.2, 1.27, .19, 'white')):
+                def corner(p, s, dz):
+                    return p[0]+nx*s*w/2, p[1]+ny*s*w/2, p[2]+z+dz
+                top = [corner(p, s, h) for p, s in ((a,-1),(b,-1),(b,1),(a,1))]
+                mesh.face(top, material)
+                for u, v in zip(top, top[1:]+top[:1]):
+                    mesh.face([(*u[:2],u[2]-h), (*v[:2],v[2]-h), v, u], material)
+        if not posts: return
+        for x, y, z in points:
+            mesh.prism(ngon((x,y), .21, 8), z, z+1.5, 'white')
+            mesh.prism(ngon((x,y), .235, 8), z+1.5, z+1.59, 'stone')
+
+    sides = [[(x+(p[0]-x)*.30/width, y+(p[1]-y)*.30/width, z)
+              for (x,y,z), p in zip(edge, line)] for edge in edges]
+    # The short spur joins the north side of the curved bridge. Stop its rails
+    # at the intersection and leave a matching opening on the main span.
+    for i, side in enumerate(sides):
+        if main and i == 1:
+            joint = WAY[1580076556][-1]
+            j = min(range(len(line)), key=lambda k: math.dist(line[k], joint))
+            def opening(k):
+                a, b = side[j], side[k]
+                return tuple(x+(y-x)*1.56/math.dist(a,b) for x, y in zip(a,b))
+            rail(side[:j]+[opening(j-1)])
+            rail([opening(j+1)]+side[j+1:])
+        elif spur:
+            a, b = side[-2:]
+            end = tuple(y+(x-y)*1.55/math.dist(a,b) for x, y in zip(a,b))
+            rail(side[:-1]+[end])
+        else:
+            rail(side)
+    if main:
+        rail([side[-1] for side in sides], False)
+    next_pier = 7
+    for p, d in zip(line[1:-1], distances[1:-1]):
+        if d >= next_pier and total-d > 4:
+            mesh.prism(ngon(p, .55 if road else .38, 8), -2.25, heights[p]-.43, 'trim')
+            next_pier = d+10
+
 # ---------------------------------------------------------------- roads
 RW = {'trunk': 13.5, 'tertiary': 11, 'secondary': 9, 'secondary_link': 7.5, 'residential': 7, 'unclassified': 5, 'footway': 2.6, 'path': 2.4}
 def bridge_z(p): return .3+max(0, min(1, (90-p[1])/560))**1.2*13      # approach ramp of the big river bridge (estimated)
@@ -354,23 +482,18 @@ for i, (wid, l0) in enumerate(WAY.items()):
                 for p in l[::3]:
                     if zf(p) > 2.5: br.prism(rect(p, 7, 2, 0), -2, zf(p)-.9, 'trim')
             continue
-        if wid == 1580045775:      # long white footbridge across the lake
-            strip(br, l, 5, .9, 'stone', .7)
-            a = strip(MB(), l, 4.6, 0, 'line')
-            for e in a: strip(br, [q[:2] for q in e], .3, 1.9, 'white', 1.0)
-            continue
         if t.get('bridge'):
-            (a, b) = (l[0], l[-1]); L = math.dist(a, b); u = ((b[0]-a[0])/L, (b[1]-a[1])/L); n = 8
-            pts = [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for k in range(n+1)]
-            zf = lambda p: .3+min(1.6, L*.05)*math.sin(math.pi*min(1, math.dist(p, a)/L)); strip(br, pts, w+1, 0, 'road' if w > 4 else 'stone', .6, zf)
-            for e in strip(MB(), pts, w+.7, 0, 'line'): strip(br, [q[:2] for q in e], .35, 0, 'white', 1.0, lambda p: zf(p)+1.1)
-            BLOCK |= near(l, w/2+2); continue
+            campus_bridge(br, wid, l, w)
+            continue
         foot = h in ('footway', 'path'); strip(rd, l, w, (.14 if foot else .20)+i*2e-5, 'path' if foot else 'road')
         if not foot: strip(rd, l, w+1.6, .17+i*2e-5, 'trim')
         if h == 'tertiary': strip(rd, l, .3, .24, 'line')
         BLOCK |= near(l, w/2+(.8 if foot else 2.2))
         if h == 'residential' and -480 < l[0][0]: streets.append((l, w))
-strip(rd, clean(WAY[1580069565]), 2.4, .3, 'path') if 1580069565 in WAY else None
+# Finish the short unpaved gap between the east boardwalk landing and the park path.
+landing = [WAY[1580069565][-1], WAY[1580069571][2]]
+strip(rd, landing, 2.6, .15, 'path')
+BLOCK |= near(landing, 3)
 rd.obj('Roads and paths', '02 Roads'); br.obj('Bridges and highway', '02 Roads')
 
 # ---------------------------------------------------------------- buildings
