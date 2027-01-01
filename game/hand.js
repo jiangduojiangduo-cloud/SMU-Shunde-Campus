@@ -135,10 +135,10 @@ const HAND={
     pushNode(lerp3(pts[1],pts[2],.85),rads[2]*1.01,lerp3(dorsList[1],dorsList[2],.85),skin,0,0);
     pushNode(pts[2],rads[2]*1.06,dorsList[2],skinK,-.05,-.03);
     pushNode(lerp3(pts[2],pts[3],.22),rads[2]*.98,lerp3(dorsList[2],dorsList[3],.22),skinT,.06,.08);
-    /* distal fingertip pad & tapered rounded tip */
-    pushNode(lerp3(pts[2],pts[3],.68),rads[3]*1.02,lerp3(dorsList[2],dorsList[3],.68),skinT,.14,.14);
-    pushNode(lerp3(pts[2],pts[3],.94),rads[3]*.76,dorsList[3],skinT,.10,.04);
-    pushNode(pts[3],rads[3]*.36,dorsList[3],skinT,.04,0);
+    /* distal fingertip pad & blunt-rounded natural human tip */
+    pushNode(lerp3(pts[2],pts[3],.64),rads[3]*1.04,lerp3(dorsList[2],dorsList[3],.64),skinT,.12,.14);
+    pushNode(lerp3(pts[2],pts[3],.90),rads[3]*.84,dorsList[3],skinT,.08,.06);
+    pushNode(pts[3],rads[3]*.52,dorsList[3],skinT,.04,0);
     const rings=[];
     for(let j=0;j<nodes.length;j++){
      const p=nodes[j],pp=nodes[Math.max(0,j-1)],pn=nodes[Math.min(nodes.length-1,j+1)];
@@ -178,66 +178,70 @@ const HAND={
    /* continuous anatomical right hand rig: visible sleeve + blue cuff, cupped trapezoidal palm arch, thumb webbing (purlicue) & 3-loop lofted fingers */
    const hand=(gripR=.028,mode='upright')=>{
     if(mode=='torch'){
-     /* classic FPS survival-horror tactical flashlight grip (Phasmophobia / RE7 / L4D style) */
+     /* biomechanically verified FPS barrel grip (Phasmophobia / Resident Evil / Left 4 Dead style):
+        - 4 MCP knuckles slope along the RIGHT-LOWER side of the barrel (pinky low-rear -> index mid-front)
+        - 4 fingers curl smoothly underneath and stop cleanly on the LEFT-LOWER/MID side (140°-162°), NEVER climbing into the thumb
+        - Thumb rises cleanly from the radial/upper-right palm along the TOP spine (+Z) behind the power switch (>4.4 cm separation from index!) */
      const R=gripR;
-     /* 1. White-coat sleeve + blue cuff (clearly visible entering lower-right corner) */
-     const sDir=norm([-.34,.85,.40]),[su,sv]=basis(sDir);
+     /* 1. White-coat sleeve + blue cuff entering cleanly from lower-right */
+     const sDir=norm([-.36,.84,.40]),[su,sv]=basis(sDir);
      loft([
-      oval([.100,-.215,-.096],su,sv,.048,.041,14),
-      oval([.072,-.142,-.064],su,sv,.041,.035,14),
-      oval([.050,-.086,-.040],su,sv,.035,.030,14)
+      oval([.108,-.218,-.108],su,sv,.048,.041,14),
+      oval([.078,-.144,-.074],su,sv,.041,.035,14),
+      oval([.054,-.088,-.049],su,sv,.035,.030,14)
      ],sleeve,false,true);
      loft([
-      oval([.053,-.093,-.043],su,sv,.037,.032,14),
-      oval([.043,-.066,-.031],su,sv,.033,.027,14)
+      oval([.057,-.095,-.052],su,sv,.037,.032,14),
+      oval([.046,-.068,-.039],su,sv,.033,.027,14)
      ],cuff,true,true);
-     /* 2. Sculpted anatomical wrist -> flared trapezoidal cupped palm -> transverse knuckle arch */
-     const hU=norm([.26,.12,.96]),hV=norm(cross(sDir,hU)); /* hU = across palm width (thumb-to-pinky), hV = dorsal/palmar thickness */
+     /* 2. Continuous wrist -> flared cupped palm sitting cleanly on the RIGHT-LOWER (+X, -Z) side of the barrel */
+     const hU=norm([.12,.22,.97]),hV=norm(cross(sDir,hU)); /* hU = across palm width, hV = dorsal outward normal */
      loft([
-      palmRing([.043,-.068,-.032],hU,hV,.022,.017,0,16),    /* slim oval wrist inside cuff */
-      palmRing([.036,-.046,-.021],hU,hV,.024,.018,.08,16),  /* distal wrist + radiocarpal taper */
-      palmRing([.031,-.020,-.009],hU,hV,.031,.021,.22,16),  /* palm heel flaring out (transverse flare) */
-      palmRing([.027,.006,-.003],hU,hV,.033,.020,.30,16),   /* wide cupped metacarpal back hugging right side of barrel */
-      palmRing([.025,.028,.000],hU,hV,.029,.017,.22,16),    /* arched MCP knuckle ridge */
-      palmRing([.022,.044,.003],hU,hV,.017,.012,.10,16)     /* index-side MCP taper */
+      palmRing([.046,-.070,-.040],hU,hV,.020,.016,0,16),    /* slim oval wrist inside cuff */
+      palmRing([.039,-.046,-.030],hU,hV,.022,.017,.08,16),  /* distal wrist */
+      palmRing([.033,-.020,-.021],hU,hV,.027,.018,.22,16),  /* palm heel flaring out */
+      palmRing([.028,.006,-.016],hU,hV,.027,.017,.30,16),   /* cupped metacarpal palm hugging right-lower barrel */
+      palmRing([.026,.025,-.012],hU,hV,.022,.015,.22,16),   /* sloping MCP knuckle ridge (below thumb plane) */
+      palmRing([.024,.039,-.008],hU,hV,.013,.011,.10,16)    /* index-side MCP taper */
      ],[skinS,skin,skin,skin,skinK,skinK],false,true);
-     /* subtle ulnar styloid wrist bone bump on outer-bottom wrist */
-     sphere([.040,-.054,-.034],.0085,.010,.008,8,6,skinK);
-     /* 3. Sculpted thenar eminence (meaty thumb muscle) sweeping seamlessly from palm heel up to top of barrel */
-     const tDir=norm([-.30,.85,.43]),[tu,tv]=basis(tDir);
+     /* subtle ulnar styloid bone landmark on lower-outer wrist */
+     sphere([.042,-.054,-.041],.008,.010,.0075,8,6,skinK);
+     /* 3. Sculpted thenar eminence (radial thumb muscle) rising smoothly from upper-wrist onto upper-right barrel shoulder */
+     const tDir=norm([-.34,.84,.42]),[tu,tv]=basis(tDir);
      loft([
-      oval([.026,-.038,-.014],tu,tv,.019,.016,12),
-      oval([.018,-.016,.004],tu,tv,.017,.0145,12),
-      oval([.011,.003,.018],tu,tv,.014,.0125,12),
-      oval([.006,.017,.026],tu,tv,.0115,.0105,12)
+      oval([.030,-.042,-.014],tu,tv,.017,.0145,12),
+      oval([.022,-.019,.003],tu,tv,.0155,.0135,12),
+      oval([.015,.002,.017],tu,tv,.013,.0115,12),
+      oval([.011,.014,.023],tu,tv,.0112,.0102,12)
      ],[skinS,skin,skin,skinK],false,false);
-     /* 4. Thumb-to-index web space (purlicue / first dorsal interosseous skin bridge) */
-     const wDir=norm([.55,.68,-.48]),[wu,wv]=basis(wDir);
+     /* 4. Clean concave thumb-index web (purlicue) bridging thumb MCP down-right to index MCP along right side of barrel */
+     const wDir=norm([.42,.66,-.62]),[wu,wv]=basis(wDir);
      loft([
-      oval([.008,.018,.024],wu,wv,.009,.007,10),
-      oval([.015,.027,.016],wu,wv,.0085,.006,10),
-      oval([.021,.037,.007],wu,wv,.009,.0065,10)
+      oval([.013,.014,.020],wu,wv,.0075,.0055,10),
+      oval([.020,.026,.008],wu,wv,.0070,.0050,10),
+      oval([.024,.036,-.003],wu,wv,.0075,.0055,10)
      ],[skin,skinS,skin],false,false);
-     /* 5. Four continuous 3-loop anatomical fingers (index -> pinky) flush around underside & up LEFT (-X) side of barrel */
+     /* 5. Four continuous 3-loop fingers (index -> pinky) curving from RIGHT-LOWER knuckles under barrel to LEFT-LOWER/MID side
+        (angles stop at 0.78*pi .. 0.90*pi, leaving the entire upper-left barrel completely clear between index tip and thumb!) */
      const F=[
-      {y:.041,r:[.0089,.0082,.0074,.0064],a0:-.06,a1:1.12,dy:.0025}, /* index */
-      {y:.023,r:[.0092,.0085,.0076,.0066],a0:-.04,a1:1.14,dy:.0020}, /* middle */
-      {y:.005,r:[.0085,.0079,.0070,.0060],a0:-.01,a1:1.08,dy:.0012}, /* ring */
-      {y:-.011,r:[.0075,.0069,.0061,.0052],a0:.03,a1:.98,dy:.0005}   /* pinky */
+      {y:.040,r:[.0087,.0081,.0074,.0066],a0:.04,a1:.87,dy:.0015},  /* index: stops cleanly at 157° (left-lower, well below thumb) */
+      {y:.023,r:[.0090,.0084,.0076,.0068],a0:.08,a1:.91,dy:.0010},  /* middle: stops at 164° */
+      {y:.006,r:[.0083,.0077,.0070,.0062],a0:.13,a1:.86,dy:.0005},  /* ring: stops at 155° */
+      {y:-.010,r:[.0073,.0067,.0060,.0053],a0:.18,a1:.78,dy:0}      /* pinky: stops at 140° */
      ];
      for(const f of F){
-      const o=R+f.r[0]*.52;
+      const o=R+f.r[0]*.56;
       const pt=(t,dr=0)=>{const a=(f.a0+(f.a1-f.a0)*t)*Math.PI;return[Math.cos(a)*(o+dr),f.y+t*f.dy,-Math.sin(a)*(o+dr)]};
       const dr=t=>{const a=(f.a0+(f.a1-f.a0)*t)*Math.PI;return[Math.cos(a),0,-Math.sin(a)]};
-      fingerLoft([pt(0,.002),pt(.34,0),pt(.70,-.001),pt(1,-.0015)],f.r,[dr(0),dr(.34),dr(.70),dr(1)],10);
+      fingerLoft([pt(0,.002),pt(.35,0),pt(.70,-.001),pt(1,-.001)],f.r,[dr(0),dr(.35),dr(.70),dr(1)],10);
      }
-     /* 6. Continuous 3-loop opposable thumb riding cleanly along top of barrel, poised right behind glowing power switch */
+     /* 6. Continuous 3-loop opposable thumb resting cleanly along the TOP (+Z) spine behind the glowing switch */
      fingerLoft([
-      [.006,.016,.0255],
-      [.002,.033,.0308],
-      [.000,.048,.0305],
-      [-.001,.059,.0272]
-     ],[.0114,.0098,.0088,.0076],[[.22,0,.97],[.10,.05,.99],[0,.08,.99],[0,.22,.97]],10);
+      [.011,.013,.0225],
+      [.005,.031,.0292],
+      [.001,.046,.0292],
+      [-.001,.057,.0266]
+     ],[.0112,.0098,.0088,.0078],[[.28,0,.96],[.12,.04,.99],[0,.08,.99],[0,.20,.98]],10);
      return;
     }
     /* ================= upright grip hand (flare, drink can, flashbang, lantern) ================= */
@@ -467,8 +471,8 @@ const HAND={
   const idx=s==1?(tOn?1:0):s;
   /* local viewmodel offset in camera space: x right, y forward, z up */
   const bob=me.bob,sp=Math.min(1,me.sp/5),t=performance.now()/1000;
-  let lx=(s==1?.225:.245)+Math.cos(bob)*.018*sp,ly=(s==1?.47:.49)-Math.abs(Math.sin(bob))*.012*sp,lz=(s==1?-.18:-.21)+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
-  let rx=s==1?.10:.04,ry=s==1?-.18:-.08,rz=s==1?.30:.16;
+  let lx=(s==1?.235:.245)+Math.cos(bob)*.018*sp,ly=(s==1?.475:.49)-Math.abs(Math.sin(bob))*.012*sp,lz=(s==1?-.185:-.21)+Math.sin(bob*2)*.016*sp+Math.sin(t*1.9)*.004;
+  let rx=s==1?.09:.04,ry=s==1?-.14:-.08,rz=s==1?.28:.16;
   /* crouch tilt */
   if(me.crouch){lx-=.03;lz-=.02;ry-=.12}
   /* equip dip (MC swap motion) */
